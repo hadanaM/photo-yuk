@@ -1,0 +1,875 @@
+{
+  "schema_version": 1,
+  "canvas": {
+    "width": 900,
+    "height": 1600,
+    "ratio": "9:16"
+  },
+  "usage": "Render foto sesuai urutan slots di bawah layer PNG transparan.",
+  "frames": [
+    {
+      "id": "retro_merah_1foto",
+      "name": "Retro merah",
+      "source": "download.jpeg",
+      "photo_count": 1,
+      "file": "retro_merah_1foto.png",
+      "slots": [
+        {
+          "x": 481,
+          "y": 424,
+          "width": 319,
+          "height": 287
+        }
+      ]
+    },
+    {
+      "id": "retro_merah_2foto",
+      "name": "Retro merah",
+      "source": "download.jpeg",
+      "photo_count": 2,
+      "file": "retro_merah_2foto.png",
+      "slots": [
+        {
+          "x": 481,
+          "y": 424,
+          "width": 319,
+          "height": 287
+        },
+        {
+          "x": 484,
+          "y": 769,
+          "width": 315,
+          "height": 315
+        }
+      ]
+    },
+    {
+      "id": "retro_merah_3foto",
+      "name": "Retro merah",
+      "source": "download.jpeg",
+      "photo_count": 3,
+      "file": "retro_merah_3foto.png",
+      "slots": [
+        {
+          "x": 481,
+          "y": 424,
+          "width": 319,
+          "height": 287
+        },
+        {
+          "x": 484,
+          "y": 769,
+          "width": 315,
+          "height": 315
+        },
+        {
+          "x": 490,
+          "y": 1117,
+          "width": 308,
+          "height": 311
+        }
+      ]
+    },
+    {
+      "id": "retro_merah_4foto",
+      "name": "Retro merah",
+      "source": "download.jpeg",
+      "photo_count": 4,
+      "file": "retro_merah_4foto.png",
+      "slots": [
+        {
+          "x": 481,
+          "y": 424,
+          "width": 319,
+          "height": 287
+        },
+        {
+          "x": 484,
+          "y": 769,
+          "width": 315,
+          "height": 315
+        },
+        {
+          "x": 492,
+          "y": 1119,
+          "width": 141,
+          "height": 307
+        },
+        {
+          "x": 654,
+          "y": 1119,
+          "width": 142,
+          "height": 307
+        }
+      ]
+    },
+    {
+      "id": "scrapbook_biru_1foto",
+      "name": "Scrapbook biru",
+      "source": "download (1).jpeg",
+      "photo_count": 1,
+      "file": "scrapbook_biru_1foto.png",
+      "slots": [
+        {
+          "x": 436,
+          "y": 188,
+          "width": 358,
+          "height": 425
+        }
+      ]
+    },
+    {
+      "id": "scrapbook_biru_2foto",
+      "name": "Scrapbook biru",
+      "source": "download (1).jpeg",
+      "photo_count": 2,
+      "file": "scrapbook_biru_2foto.png",
+      "slots": [
+        {
+          "x": 436,
+          "y": 188,
+          "width": 358,
+          "height": 425
+        },
+        {
+          "x": 104,
+          "y": 834,
+          "width": 387,
+          "height": 333
+        }
+      ]
+    },
+    {
+      "id": "scrapbook_biru_3foto",
+      "name": "Scrapbook biru",
+      "source": "download (1).jpeg",
+      "photo_count": 3,
+      "file": "scrapbook_biru_3foto.png",
+      "slots": [
+        {
+          "x": 436,
+          "y": 188,
+          "width": 358,
+          "height": 425
+        },
+        {
+          "x": 104,
+          "y": 834,
+          "width": 387,
+          "height": 333
+        },
+        {
+          "x": 600,
+          "y": 1016,
+          "width": 261,
+          "height": 247
+        }
+      ]
+    },
+    {
+      "id": "scrapbook_biru_4foto",
+      "name": "Scrapbook biru",
+      "source": "download (1).jpeg",
+      "photo_count": 4,
+      "file": "scrapbook_biru_4foto.png",
+      "slots": [
+        {
+          "x": 436,
+          "y": 188,
+          "width": 358,
+          "height": 425
+        },
+        {
+          "x": 104,
+          "y": 834,
+          "width": 387,
+          "height": 333
+        },
+        {
+          "x": 600,
+          "y": 1016,
+          "width": 261,
+          "height": 247
+        },
+        {
+          "x": 78,
+          "y": 1342,
+          "width": 271,
+          "height": 176
+        }
+      ]
+    },
+    {
+      "id": "komik_merah_1foto",
+      "name": "Komik merah",
+      "source": "download (2).jpeg",
+      "photo_count": 1,
+      "file": "komik_merah_1foto.png",
+      "slots": [
+        {
+          "x": 56,
+          "y": 91,
+          "width": 386,
+          "height": 401
+        }
+      ]
+    },
+    {
+      "id": "komik_merah_2foto",
+      "name": "Komik merah",
+      "source": "download (2).jpeg",
+      "photo_count": 2,
+      "file": "komik_merah_2foto.png",
+      "slots": [
+        {
+          "x": 56,
+          "y": 91,
+          "width": 386,
+          "height": 401
+        },
+        {
+          "x": 504,
+          "y": 404,
+          "width": 363,
+          "height": 491
+        }
+      ]
+    },
+    {
+      "id": "komik_merah_3foto",
+      "name": "Komik merah",
+      "source": "download (2).jpeg",
+      "photo_count": 3,
+      "file": "komik_merah_3foto.png",
+      "slots": [
+        {
+          "x": 56,
+          "y": 91,
+          "width": 386,
+          "height": 401
+        },
+        {
+          "x": 504,
+          "y": 404,
+          "width": 363,
+          "height": 491
+        },
+        {
+          "x": 51,
+          "y": 853,
+          "width": 392,
+          "height": 394
+        }
+      ]
+    },
+    {
+      "id": "komik_merah_4foto",
+      "name": "Komik merah",
+      "source": "download (2).jpeg",
+      "photo_count": 4,
+      "file": "komik_merah_4foto.png",
+      "slots": [
+        {
+          "x": 56,
+          "y": 91,
+          "width": 386,
+          "height": 401
+        },
+        {
+          "x": 504,
+          "y": 404,
+          "width": 363,
+          "height": 491
+        },
+        {
+          "x": 53,
+          "y": 855,
+          "width": 183,
+          "height": 390
+        },
+        {
+          "x": 257,
+          "y": 855,
+          "width": 184,
+          "height": 390
+        }
+      ]
+    },
+    {
+      "id": "scrapbook_navy_1foto",
+      "name": "Scrapbook navy",
+      "source": "download (3).jpeg",
+      "photo_count": 1,
+      "file": "scrapbook_navy_1foto.png",
+      "slots": [
+        {
+          "x": 408,
+          "y": 304,
+          "width": 422,
+          "height": 448
+        }
+      ]
+    },
+    {
+      "id": "scrapbook_navy_2foto",
+      "name": "Scrapbook navy",
+      "source": "download (3).jpeg",
+      "photo_count": 2,
+      "file": "scrapbook_navy_2foto.png",
+      "slots": [
+        {
+          "x": 408,
+          "y": 304,
+          "width": 422,
+          "height": 448
+        },
+        {
+          "x": 107,
+          "y": 922,
+          "width": 477,
+          "height": 406
+        }
+      ]
+    },
+    {
+      "id": "scrapbook_navy_3foto",
+      "name": "Scrapbook navy",
+      "source": "download (3).jpeg",
+      "photo_count": 3,
+      "file": "scrapbook_navy_3foto.png",
+      "slots": [
+        {
+          "x": 408,
+          "y": 304,
+          "width": 422,
+          "height": 448
+        },
+        {
+          "x": 109,
+          "y": 924,
+          "width": 226,
+          "height": 402
+        },
+        {
+          "x": 356,
+          "y": 924,
+          "width": 226,
+          "height": 402
+        }
+      ]
+    },
+    {
+      "id": "scrapbook_navy_4foto",
+      "name": "Scrapbook navy",
+      "source": "download (3).jpeg",
+      "photo_count": 4,
+      "file": "scrapbook_navy_4foto.png",
+      "slots": [
+        {
+          "x": 410,
+          "y": 306,
+          "width": 198,
+          "height": 444
+        },
+        {
+          "x": 629,
+          "y": 306,
+          "width": 199,
+          "height": 444
+        },
+        {
+          "x": 109,
+          "y": 924,
+          "width": 226,
+          "height": 402
+        },
+        {
+          "x": 356,
+          "y": 924,
+          "width": 226,
+          "height": 402
+        }
+      ]
+    },
+    {
+      "id": "film_sprocket_1foto",
+      "name": "Film sprocket",
+      "source": "download (4).jpeg",
+      "photo_count": 1,
+      "file": "film_sprocket_1foto.png",
+      "slots": [
+        {
+          "x": 219,
+          "y": 57,
+          "width": 459,
+          "height": 1487
+        }
+      ]
+    },
+    {
+      "id": "film_sprocket_2foto",
+      "name": "Film sprocket",
+      "source": "download (4).jpeg",
+      "photo_count": 2,
+      "file": "film_sprocket_2foto.png",
+      "slots": [
+        {
+          "x": 219,
+          "y": 57,
+          "width": 459,
+          "height": 725
+        },
+        {
+          "x": 219,
+          "y": 818,
+          "width": 459,
+          "height": 726
+        }
+      ]
+    },
+    {
+      "id": "film_sprocket_3foto",
+      "name": "Film sprocket",
+      "source": "download (4).jpeg",
+      "photo_count": 3,
+      "file": "film_sprocket_3foto.png",
+      "slots": [
+        {
+          "x": 219,
+          "y": 57,
+          "width": 459,
+          "height": 471
+        },
+        {
+          "x": 219,
+          "y": 564,
+          "width": 459,
+          "height": 471
+        },
+        {
+          "x": 219,
+          "y": 1071,
+          "width": 459,
+          "height": 473
+        }
+      ]
+    },
+    {
+      "id": "film_sprocket_4foto",
+      "name": "Film sprocket",
+      "source": "download (4).jpeg",
+      "photo_count": 4,
+      "file": "film_sprocket_4foto.png",
+      "slots": [
+        {
+          "x": 219,
+          "y": 57,
+          "width": 459,
+          "height": 344
+        },
+        {
+          "x": 219,
+          "y": 437,
+          "width": 459,
+          "height": 344
+        },
+        {
+          "x": 219,
+          "y": 817,
+          "width": 459,
+          "height": 344
+        },
+        {
+          "x": 219,
+          "y": 1197,
+          "width": 459,
+          "height": 347
+        }
+      ]
+    },
+    {
+      "id": "film_putih_1foto",
+      "name": "Film putih",
+      "source": "download (5).jpeg",
+      "photo_count": 1,
+      "file": "film_putih_1foto.png",
+      "slots": [
+        {
+          "x": 237,
+          "y": 131,
+          "width": 431,
+          "height": 1329
+        }
+      ]
+    },
+    {
+      "id": "film_putih_2foto",
+      "name": "Film putih",
+      "source": "download (5).jpeg",
+      "photo_count": 2,
+      "file": "film_putih_2foto.png",
+      "slots": [
+        {
+          "x": 237,
+          "y": 131,
+          "width": 431,
+          "height": 649
+        },
+        {
+          "x": 237,
+          "y": 811,
+          "width": 431,
+          "height": 649
+        }
+      ]
+    },
+    {
+      "id": "film_putih_3foto",
+      "name": "Film putih",
+      "source": "download (5).jpeg",
+      "photo_count": 3,
+      "file": "film_putih_3foto.png",
+      "slots": [
+        {
+          "x": 237,
+          "y": 131,
+          "width": 431,
+          "height": 422
+        },
+        {
+          "x": 237,
+          "y": 584,
+          "width": 431,
+          "height": 422
+        },
+        {
+          "x": 237,
+          "y": 1037,
+          "width": 431,
+          "height": 423
+        }
+      ]
+    },
+    {
+      "id": "film_putih_4foto",
+      "name": "Film putih",
+      "source": "download (5).jpeg",
+      "photo_count": 4,
+      "file": "film_putih_4foto.png",
+      "slots": [
+        {
+          "x": 237,
+          "y": 131,
+          "width": 431,
+          "height": 309
+        },
+        {
+          "x": 237,
+          "y": 471,
+          "width": 431,
+          "height": 309
+        },
+        {
+          "x": 237,
+          "y": 811,
+          "width": 431,
+          "height": 309
+        },
+        {
+          "x": 237,
+          "y": 1151,
+          "width": 431,
+          "height": 309
+        }
+      ]
+    },
+    {
+      "id": "film_gelap_1foto",
+      "name": "Film gelap",
+      "source": "download (6).jpeg",
+      "photo_count": 1,
+      "file": "film_gelap_1foto.png",
+      "slots": [
+        {
+          "x": 122,
+          "y": 51,
+          "width": 659,
+          "height": 1492
+        }
+      ]
+    },
+    {
+      "id": "film_gelap_2foto",
+      "name": "Film gelap",
+      "source": "download (6).jpeg",
+      "photo_count": 2,
+      "file": "film_gelap_2foto.png",
+      "slots": [
+        {
+          "x": 122,
+          "y": 51,
+          "width": 659,
+          "height": 714
+        },
+        {
+          "x": 122,
+          "y": 828,
+          "width": 659,
+          "height": 715
+        }
+      ]
+    },
+    {
+      "id": "film_gelap_3foto",
+      "name": "Film gelap",
+      "source": "download (6).jpeg",
+      "photo_count": 3,
+      "file": "film_gelap_3foto.png",
+      "slots": [
+        {
+          "x": 122,
+          "y": 51,
+          "width": 659,
+          "height": 455
+        },
+        {
+          "x": 122,
+          "y": 569,
+          "width": 659,
+          "height": 455
+        },
+        {
+          "x": 122,
+          "y": 1087,
+          "width": 659,
+          "height": 456
+        }
+      ]
+    },
+    {
+      "id": "film_gelap_4foto",
+      "name": "Film gelap",
+      "source": "download (6).jpeg",
+      "photo_count": 4,
+      "file": "film_gelap_4foto.png",
+      "slots": [
+        {
+          "x": 122,
+          "y": 51,
+          "width": 659,
+          "height": 325
+        },
+        {
+          "x": 122,
+          "y": 439,
+          "width": 659,
+          "height": 325
+        },
+        {
+          "x": 122,
+          "y": 827,
+          "width": 659,
+          "height": 325
+        },
+        {
+          "x": 122,
+          "y": 1215,
+          "width": 659,
+          "height": 328
+        }
+      ]
+    },
+    {
+      "id": "polaroid_minimal_1foto",
+      "name": "Polaroid minimal",
+      "source": "download (7).jpeg",
+      "photo_count": 1,
+      "file": "polaroid_minimal_1foto.png",
+      "slots": [
+        {
+          "x": 276,
+          "y": 103,
+          "width": 346,
+          "height": 1168
+        }
+      ]
+    },
+    {
+      "id": "polaroid_minimal_2foto",
+      "name": "Polaroid minimal",
+      "source": "download (7).jpeg",
+      "photo_count": 2,
+      "file": "polaroid_minimal_2foto.png",
+      "slots": [
+        {
+          "x": 276,
+          "y": 103,
+          "width": 346,
+          "height": 573
+        },
+        {
+          "x": 276,
+          "y": 697,
+          "width": 346,
+          "height": 574
+        }
+      ]
+    },
+    {
+      "id": "polaroid_minimal_3foto",
+      "name": "Polaroid minimal",
+      "source": "download (7).jpeg",
+      "photo_count": 3,
+      "file": "polaroid_minimal_3foto.png",
+      "slots": [
+        {
+          "x": 276,
+          "y": 103,
+          "width": 346,
+          "height": 375
+        },
+        {
+          "x": 276,
+          "y": 499,
+          "width": 346,
+          "height": 375
+        },
+        {
+          "x": 276,
+          "y": 895,
+          "width": 346,
+          "height": 376
+        }
+      ]
+    },
+    {
+      "id": "polaroid_minimal_4foto",
+      "name": "Polaroid minimal",
+      "source": "download (7).jpeg",
+      "photo_count": 4,
+      "file": "polaroid_minimal_4foto.png",
+      "slots": [
+        {
+          "x": 276,
+          "y": 103,
+          "width": 346,
+          "height": 276
+        },
+        {
+          "x": 276,
+          "y": 400,
+          "width": 346,
+          "height": 276
+        },
+        {
+          "x": 276,
+          "y": 697,
+          "width": 346,
+          "height": 276
+        },
+        {
+          "x": 276,
+          "y": 994,
+          "width": 346,
+          "height": 277
+        }
+      ]
+    },
+    {
+      "id": "kolase_karakter_1foto",
+      "name": "Kolase karakter",
+      "source": "download (8).jpeg",
+      "photo_count": 1,
+      "file": "kolase_karakter_1foto.png",
+      "slots": [
+        {
+          "x": 176,
+          "y": 476,
+          "width": 549,
+          "height": 339
+        }
+      ]
+    },
+    {
+      "id": "kolase_karakter_2foto",
+      "name": "Kolase karakter",
+      "source": "download (8).jpeg",
+      "photo_count": 2,
+      "file": "kolase_karakter_2foto.png",
+      "slots": [
+        {
+          "x": 176,
+          "y": 476,
+          "width": 549,
+          "height": 339
+        },
+        {
+          "x": 183,
+          "y": 990,
+          "width": 544,
+          "height": 336
+        }
+      ]
+    },
+    {
+      "id": "kolase_karakter_3foto",
+      "name": "Kolase karakter",
+      "source": "download (8).jpeg",
+      "photo_count": 3,
+      "file": "kolase_karakter_3foto.png",
+      "slots": [
+        {
+          "x": 176,
+          "y": 476,
+          "width": 549,
+          "height": 339
+        },
+        {
+          "x": 185,
+          "y": 992,
+          "width": 259,
+          "height": 332
+        },
+        {
+          "x": 465,
+          "y": 992,
+          "width": 260,
+          "height": 332
+        }
+      ]
+    },
+    {
+      "id": "kolase_karakter_4foto",
+      "name": "Kolase karakter",
+      "source": "download (8).jpeg",
+      "photo_count": 4,
+      "file": "kolase_karakter_4foto.png",
+      "slots": [
+        {
+          "x": 178,
+          "y": 478,
+          "width": 262,
+          "height": 335
+        },
+        {
+          "x": 461,
+          "y": 478,
+          "width": 262,
+          "height": 335
+        },
+        {
+          "x": 185,
+          "y": 992,
+          "width": 259,
+          "height": 332
+        },
+        {
+          "x": 465,
+          "y": 992,
+          "width": 260,
+          "height": 332
+        }
+      ]
+    }
+  ]
+}

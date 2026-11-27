@@ -1,0 +1,12 @@
+.DS_Store
+Thumbs.db
+node_modules/
+.vercel/
+.vercel
+
+# Secrets / local config (salin dari config.example.js)
+ui/config.js
+.env
+.env.*
+*.pem
+*.key

@@ -1,0 +1,4478 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Photo Yuk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/ui/config.js"></script>
+  <script src="/ui/ldr.js"></script>
+  <style>
+    :root {
+      --navy: #1b365d;
+      --blue: #005a9c;
+      --sky: #60c1e5;
+      --mist: #a0e0ef;
+      --card: #eaf8fb;
+      --ink: #1b365d;
+      --quiet: #005a9c;
+      --line: #1b365d;
+      --mint: #a0e0ef;
+      --lemon: #60c1e5;
+      --rose: #005a9c;
+      --shutter: #005a9c;
+      --shutter-press: #1b365d;
+      --on-shutter: #eaf8fb;
+      --shadow: 4px 4px 0 #1b365d;
+      --shadow-sm: 3px 3px 0 #1b365d;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--navy);
+      color: var(--ink);
+      font-family: Nunito, "Segoe UI", sans-serif;
+    }
+
+    button, input { font: inherit; color: inherit; }
+
+    button {
+      border: 0;
+      background: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(430px, 100%);
+      height: 100dvh;
+      margin: 0 auto;
+      background-color: var(--mist);
+      background-image:
+        linear-gradient(45deg, var(--sky) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--sky) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--sky) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--sky) 75%);
+      background-size: 28px 28px;
+      background-position: 0 0, 0 14px, 14px -14px, -14px 0;
+      padding: 20px 26px 14px 22px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .doodle {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .sticker-badge {
+      position: absolute;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 3px solid var(--navy);
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      color: var(--navy);
+      background: var(--card);
+    }
+
+    .sticker-badge.s1 { top: 16px; right: 14px; background: var(--sky); animation: bob 4.5s ease-in-out infinite; }
+    .sticker-badge.s2 { bottom: 28px; left: 14px; background: #eaf8fb; animation: bob 5.5s ease-in-out infinite reverse; }
+    .sticker-badge.s3 { bottom: 28px; right: 14px; background: var(--blue); color: var(--mist); animation: bob 6s ease-in-out infinite; }
+    .sticker-badge.s4 { top: 16px; left: 14px; background: var(--sky); font-size: 18px; animation: bob 5s ease-in-out infinite; }
+
+    /* Badge dekorasi hanya di beranda — jangan nutupi judul layar lain */
+    .app:not([data-screen="home"]) .sticker-badge { display: none; }
+
+    @keyframes bob {
+      0%, 100% { transform: translateY(0) rotate(-6deg); }
+      50% { transform: translateY(-8px) rotate(6deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sticker-badge { animation: none; }
+    }
+
+    .screen {
+      display: none;
+      flex: 1 1 auto;
+      flex-direction: column;
+      min-height: 0;
+      height: 100%;
+      position: relative;
+      z-index: 1;
+      animation: rise 180ms ease;
+      overflow: hidden;
+    }
+
+    .screen.on { display: flex; }
+
+    .screen-scroll {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 0 6px 14px 0;
+      scrollbar-width: thin;
+      scrollbar-color: var(--blue) transparent;
+    }
+
+    .screen-scroll::-webkit-scrollbar { width: 8px; }
+    .screen-scroll::-webkit-scrollbar-track { background: transparent; }
+    .screen-scroll::-webkit-scrollbar-thumb {
+      background: rgba(0, 90, 156, 0.45);
+      border-radius: 999px;
+    }
+
+    .dock {
+      flex: 0 0 auto;
+      z-index: 6;
+      padding: 12px 6px 10px 0;
+      overflow: visible;
+      background: linear-gradient(180deg, rgba(160, 224, 239, 0) 0%, rgba(160, 224, 239, 0.92) 28%, rgba(160, 224, 239, 0.98) 100%);
+    }
+
+    .dock .primary { margin-top: 0; width: 100%; box-sizing: border-box; }
+
+    @keyframes rise {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .screen { animation: none; }
+      .count-num { transition: none !important; }
+    }
+
+    .brand-row {
+      position: relative;
+      margin: 8px 0 14px;
+      z-index: 1;
+    }
+
+    .mark {
+      margin: 0;
+      display: inline-block;
+      font-family: Fredoka, Nunito, sans-serif;
+      font-size: clamp(40px, 11vw, 52px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 0.95;
+      text-transform: lowercase;
+      color: #eaf8fb;
+      -webkit-text-stroke: 5px var(--navy);
+      paint-order: stroke fill;
+      text-shadow: 4px 4px 0 var(--navy);
+      transform: rotate(-2deg);
+    }
+
+    h1 {
+      margin: 0 0 18px;
+      font-family: Fredoka, Nunito, sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--navy);
+      position: relative;
+      z-index: 1;
+    }
+
+    #home h1 {
+      display: inline-block;
+      margin-top: 0;
+      padding: 10px 16px;
+      background: var(--card);
+      border: 3px solid var(--navy);
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+      font-size: 18px;
+      transform: rotate(1deg);
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      flex: 0 0 auto;
+      min-height: 44px;
+      margin: -4px 0 8px;
+      padding: 4px 8px 12px 2px;
+      position: relative;
+      z-index: 6;
+      overflow: visible;
+      background: linear-gradient(180deg, rgba(160, 224, 239, 0.98) 65%, rgba(160, 224, 239, 0));
+    }
+
+    .text-btn {
+      color: var(--navy);
+      font-weight: 800;
+      min-height: 44px;
+      padding: 0 2px;
+    }
+
+    .text-btn:active { transform: translate(1px, 1px); }
+
+    .text-btn.nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-sizing: border-box;
+      padding: 8px 14px;
+      border: 3px solid var(--navy);
+      border-radius: 999px;
+      background: var(--card);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .text-btn.soft-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 48px;
+      margin-top: 10px;
+      padding: 10px 16px;
+      border: 3px solid var(--navy);
+      border-radius: 999px;
+      background: var(--card);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .text-btn.soft-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--navy);
+    }
+
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+      position: relative;
+      z-index: 1;
+    }
+
+    .choice {
+      flex: 1;
+      min-height: 108px;
+      border-radius: 28px;
+      padding: 20px 18px;
+      text-align: left;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 160ms ease, box-shadow 160ms ease;
+      position: relative;
+      border: 3px solid var(--navy);
+      box-shadow: var(--shadow);
+      background: var(--card);
+    }
+
+    .choice:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--navy); }
+
+    .choice-copy { display: flex; flex-direction: column; gap: 4px; position: relative; z-index: 1; }
+
+    .illus {
+      position: relative;
+      z-index: 1;
+      width: 58px;
+      height: 58px;
+      flex: 0 0 auto;
+      border-radius: 20px;
+      border: 3px solid var(--navy);
+      background: var(--card);
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      color: var(--navy);
+    }
+
+    .choice.mint { background: var(--mist); }
+    .choice.lemon { background: var(--sky); }
+    .choice.rose { background: var(--blue); }
+    .choice.rose b, .choice.rose span { color: #eaf8fb; opacity: 1; }
+    .choice.rose .illus { background: var(--mist); color: var(--blue); }
+    .choice.plain {
+      background: var(--card);
+      flex: 0 0 auto;
+      min-height: 104px;
+    }
+
+    .choice b {
+      font-family: Fredoka, Nunito, sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .choice span { color: var(--ink); opacity: 0.8; font-size: 15px; font-weight: 700; }
+    .choice.plain span { color: var(--quiet); opacity: 1; }
+
+    .groups { display: flex; flex-direction: column; gap: 22px; }
+
+    .series-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .series-head h2 {
+      margin: 0;
+      font-family: Fredoka, Nunito, sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--navy);
+      background: var(--card);
+      border: 3px solid var(--navy);
+      border-radius: 12px;
+      padding: 6px 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .series-head span {
+      color: var(--quiet);
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(234, 248, 251, 0.92);
+      border-radius: 999px;
+      padding: 4px 10px;
+      white-space: nowrap;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 2px 6px 10px 2px;
+      scroll-snap-type: x mandatory;
+    }
+
+    .tpl {
+      flex: 0 0 156px;
+      scroll-snap-align: start;
+      text-align: left;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 8px 8px 12px;
+      border: 3px solid var(--navy);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tpl.on { background: var(--sky); }
+    .tpl:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--navy); }
+
+    .tpl svg, .tpl img { width: 100%; height: 176px; display: block; border-radius: 12px; object-fit: contain; background: var(--mist); border: 2px solid var(--navy); }
+
+    .tpl b {
+      display: block;
+      margin: 8px 4px 0;
+      font-size: 14px;
+      font-weight: 800;
+      font-family: Fredoka, Nunito, sans-serif;
+    }
+
+    .tpl small {
+      display: block;
+      margin: 2px 4px 0;
+      color: var(--quiet);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .color-row {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .color-row[hidden] { display: none; }
+
+    .color-row input[type="color"] {
+      width: 56px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+
+    label.field {
+      display: block;
+      margin-top: 18px;
+    }
+
+    label.field span {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: var(--quiet);
+    }
+
+    input {
+      width: 100%;
+      height: 52px;
+      border-radius: 16px;
+      border: 3px solid var(--navy);
+      background: var(--card);
+      padding: 0 14px;
+      box-shadow: var(--shadow-sm);
+      font-weight: 700;
+    }
+
+    input:focus {
+      outline: 0;
+      background: #fff;
+    }
+
+    .spacer { display: none; }
+
+    .primary {
+      width: 100%;
+      height: 56px;
+      flex-shrink: 0;
+      border-radius: 999px;
+      background: var(--shutter);
+      color: var(--on-shutter);
+      font-family: Fredoka, Nunito, sans-serif;
+      font-weight: 700;
+      font-size: 17px;
+      border: 3px solid var(--navy);
+      box-shadow: var(--shadow);
+      transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+      position: relative;
+      z-index: 1;
+    }
+
+    .primary:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--navy);
+      background: var(--shutter-press);
+    }
+
+    .primary i { margin-right: 8px; }
+
+    .screen-art { display: none; }
+
+    .screen > h1, .screen > .top, .groups, .field, .color-row, .finder-wrap, .result-sheet, .filters, .tray,
+    .take-block, .edit-tools, .filter-amount, .ar-row { position: relative; z-index: 2; }
+
+    .take-block .series-head h2 { font-size: 20px; }
+
+    .stack { margin-top: 12px; }
+
+    .finder-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .shot-label {
+      margin: 0 auto 12px;
+      width: fit-content;
+      text-align: center;
+      color: var(--mist);
+      font-weight: 800;
+      background: var(--navy);
+      border: 3px solid var(--navy);
+      border-radius: 999px;
+      padding: 6px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .capture-sheet { margin: 0 auto; text-align: center; max-width: 100%; }
+    .capture-sheet .stage { display: inline-block; position: relative; text-align: left; max-width: 100%; line-height: 0; }
+    .capture-sheet.rame {
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    .capture-sheet.rame .stage {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    .capture-sheet.has-frame.sendiri .frame-pic,
+    .capture-sheet.has-frame.ldr .frame-pic,
+    .capture-sheet.has-frame.v14 .frame-pic { width: auto; height: auto; max-height: 54vh; max-width: 100%; }
+    .capture-sheet.has-frame.rame .frame-pic { width: 100%; height: auto; }
+    .result-sheet.has-frame.v14 { width: 230px; }
+
+    #capture-holes.cut { position: absolute; inset: 0; z-index: 0; }
+    #capture-holes.plain { display: grid; gap: 6px; padding: 8px; border-radius: 16px; }
+    #capture-holes.plain.sendiri { width: 168px; grid-template-columns: 1fr; }
+    #capture-holes.plain.rame {
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      grid-template-columns: 1fr 1fr;
+    }
+    #capture-holes.plain.ldr { width: 220px; grid-template-columns: 1fr 1fr; }
+    .cell.wait, .hole.wait { background: #d7dee8; background-image: none; }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      background: #f0c2a4;
+    }
+
+    .scene::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 48%;
+      background: #b7d4ea;
+    }
+
+    .scene::after {
+      content: "";
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #e2b143;
+      right: 14px;
+      top: 14px;
+    }
+
+    .scene.mirror { transform: scaleX(-1); }
+    .scene.s1::after { right: auto; left: 16%; top: 22%; }
+    .scene.s2::after { right: 28%; top: 10%; }
+    .scene.s3::after { right: auto; left: 36%; top: 16%; }
+
+    .scene.f-lembut { filter: contrast(0.92) saturate(0.75) brightness(1.08); }
+    .scene.f-hangat { filter: sepia(0.45) saturate(1.15); }
+    .scene.f-dingin { filter: saturate(0.75) hue-rotate(18deg); }
+    .scene.f-mono { filter: grayscale(1) contrast(1.05); }
+    .scene.f-film { filter: contrast(1.12) saturate(0.65) sepia(0.2); }
+
+    /* Live: cover + fokus wajah sedikit ke atas. Hasil jepretan sudah di-crop → fill (jangan cover lagi). */
+    #live-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 40%;
+      transform-origin: center center;
+      display: block;
+    }
+
+    .shot-pic {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      /* Cover (bukan fill) supaya wajah tidak gepeng kalau rasio lubang sedikit beda */
+      object-fit: cover;
+      object-position: center 40%;
+      transform-origin: center center;
+      display: block;
+    }
+
+    /* Mirror hanya untuk live preview. Hasil jepretan sudah di-bake di canvas. */
+    #live-video.mirror { transform: scaleX(-1); }
+    .shot-pic.mirror { transform: none; }
+
+    .shot-pic.f-lembut { filter: contrast(0.92) saturate(0.75) brightness(1.08); }
+    .shot-pic.f-hangat { filter: sepia(0.45) saturate(1.15); }
+    .shot-pic.f-dingin { filter: saturate(0.75) hue-rotate(18deg); }
+    .shot-pic.f-mono { filter: grayscale(1) contrast(1.05); }
+    .shot-pic.f-film { filter: contrast(1.12) saturate(0.65) sepia(0.2); }
+
+    .cam-note {
+      margin: 8px 0 0;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--quiet);
+    }
+
+    .hole.live, .cell.live,
+    .hole.just, .cell.just { box-shadow: inset 0 0 0 3px var(--shutter); }
+
+    #booth.counting .top,
+    #booth.counting .toggles,
+    #booth.counting .ar-row,
+    #booth.counting .hint,
+    #booth.counting .dock { visibility: hidden; }
+
+    .shot-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 0 auto 12px;
+      min-height: 40px;
+    }
+
+    .shot-bar .shot-label { margin: 0; }
+
+    .count-overlay {
+      display: inline-flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .count-overlay[hidden] { display: none; }
+
+    .filters,
+    .ar-row {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      margin: 8px 0 14px;
+      padding: 6px 4px 10px 2px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: var(--blue) var(--mist);
+      scroll-padding-inline: 12px;
+    }
+
+    .filters::after,
+    .ar-row::after {
+      content: "";
+      flex: 0 0 14px;
+    }
+
+    .filters::-webkit-scrollbar,
+    .ar-row::-webkit-scrollbar { height: 8px; }
+    .filters::-webkit-scrollbar-track,
+    .ar-row::-webkit-scrollbar-track {
+      background: var(--mist);
+      border-radius: 999px;
+    }
+    .filters::-webkit-scrollbar-thumb,
+    .ar-row::-webkit-scrollbar-thumb {
+      background: var(--blue);
+      border-radius: 999px;
+      border: 2px solid var(--mist);
+    }
+
+    .pill {
+      flex: 0 0 auto;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 3px solid var(--navy);
+      box-shadow: var(--shadow-sm);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .pill.on { background: var(--blue); color: var(--mist); }
+
+    .toggles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      width: min(100%, 340px);
+      margin: 14px auto 0;
+    }
+
+    .toggles[hidden] { display: none; }
+
+    .hint {
+      margin: 12px 0 0;
+      text-align: center;
+      color: var(--quiet);
+      font-size: 15px;
+    }
+
+    .flip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 52px;
+      padding: 8px 10px;
+      color: var(--navy);
+      font-weight: 800;
+      background: var(--card);
+      border: 3px solid var(--navy);
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+      line-height: 1.15;
+      text-align: left;
+    }
+
+    .flip .flip-copy {
+      display: flex;
+      flex-direction: column;
+      min-width: 5.6em;
+    }
+
+    .flip .flip-copy b {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .flip .flip-copy span {
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    .count-num {
+      font-family: Fredoka, Nunito, sans-serif;
+      font-size: 28px;
+      line-height: 1;
+      min-width: 1.4em;
+      text-align: center;
+      color: #eaf8fb;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      -webkit-text-stroke: 3px var(--navy);
+      paint-order: stroke fill;
+      text-shadow: 2px 2px 0 var(--navy);
+      background: var(--navy);
+      border: 3px solid var(--navy);
+      border-radius: 999px;
+      padding: 4px 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .count-num.pop { transform: scale(1.08); }
+
+    .count-overlay p {
+      margin: 0;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 800;
+      background: var(--card);
+      border: 3px solid var(--navy);
+      border-radius: 999px;
+      padding: 6px 12px;
+      line-height: 1.2;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .code {
+      margin: 8px 0 0;
+      font-family: Fredoka, Nunito, sans-serif;
+      font-size: 40px;
+      letter-spacing: 0.18em;
+      font-weight: 700;
+    }
+
+    .status { margin: 8px 0 0; color: var(--quiet); }
+
+    .result-sheet {
+      position: relative;
+      background: var(--card);
+      border-radius: 22px;
+      padding: 14px;
+      margin: 8px auto 0;
+      border: 3px solid var(--navy);
+      box-shadow: var(--shadow);
+      overflow: visible;
+    }
+
+    .result-sheet.has-frame {
+      padding: 10px 10px 14px;
+      background: var(--card);
+    }
+
+    .result-sheet.has-date {
+      padding-bottom: 14px;
+    }
+
+    .result-sheet.has-frame.sendiri,
+    .result-sheet.has-frame.ldr { width: 230px; }
+    .result-sheet.has-frame.rame { width: 100%; }
+
+    .stage {
+      position: relative;
+      overflow: visible;
+      z-index: 1;
+    }
+
+    .result-sheet.has-date .stage {
+      margin-bottom: 18px;
+    }
+
+    .frame-pic {
+      width: 100%;
+      display: block;
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    #holes.cut { position: absolute; inset: 0; z-index: 0; }
+    #sticker-layer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      z-index: 5;
+      overflow: visible;
+      pointer-events: none;
+    }
+    #sticker-layer .sticker { pointer-events: auto; }
+
+    .hole {
+      position: absolute;
+      overflow: hidden;
+      background: #c9d3df;
+      isolation: isolate;
+    }
+    .cell {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    #holes.plain,
+    #capture-holes.plain { position: relative; display: grid; gap: 8px; }
+    #holes.plain.sendiri { grid-template-columns: 1fr; }
+    #holes.plain.rame { grid-template-columns: 1fr 1fr; }
+    #holes.plain.ldr { grid-template-columns: 1fr 1fr; }
+    .tpl.dim { opacity: 0.55; cursor: not-allowed; }
+    #holes.plain .cell { border-radius: 8px; background: #c9d3df; }
+    #holes.plain.sendiri .cell { aspect-ratio: 4 / 5; }
+    #holes.plain.rame .cell { aspect-ratio: 3 / 2; }
+    #holes.plain.ldr .cell { aspect-ratio: 1; }
+
+    .result-sheet.sendiri { width: 168px; }
+    .result-sheet.rame { width: 100%; }
+    .result-sheet.ldr { width: 220px; }
+
+    .cells { display: grid; gap: 8px; }
+    .sendiri .cells { grid-template-columns: 1fr; }
+    .rame .cells { grid-template-columns: 1fr 1fr; }
+    .ldr .cells { grid-template-columns: 1fr 1fr; }
+
+    .cell {
+      border-radius: 8px;
+      background: #e7b89a;
+      background-image: linear-gradient(#b7d4ea 0 42%, #e2b143 42% 52%, #e7b89a 52%);
+    }
+
+    .sendiri .cell { aspect-ratio: 4 / 5; }
+    .rame .cell { aspect-ratio: 3 / 2; }
+    .ldr .cell { aspect-ratio: 1; }
+
+    .date-line {
+      position: relative;
+      z-index: 2;
+      margin: 4px 0 0;
+      padding: 8px 10px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy);
+      background: var(--card);
+      border-radius: 14px;
+      line-height: 1.3;
+      box-shadow: inset 0 0 0 2px rgba(27, 54, 93, 0.08);
+    }
+
+    .result-sheet.has-date .date-line {
+      margin-top: 0;
+    }
+
+    .date-line[hidden] { display: none; }
+
+    .edit-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 0;
+      padding: 4px 6px 8px 2px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+
+    .filter-amount {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0 0;
+      padding: 10px 14px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      background: var(--card);
+      border: 3px solid var(--navy);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .filter-amount[hidden] { display: none; }
+
+    .filter-amount label {
+      flex: 0 0 auto;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    .filter-amount input[type="range"] {
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
+      height: 28px;
+      margin: 0;
+      padding: 0;
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+    }
+
+    .filter-amount input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(
+        to right,
+        var(--blue) 0 var(--pct, 70%),
+        #c5d6e0 var(--pct, 70%) 100%
+      );
+    }
+
+    .filter-amount input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      margin-top: -6px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 3px solid var(--navy);
+      box-shadow: 2px 2px 0 var(--navy);
+      cursor: pointer;
+    }
+
+    .filter-amount input[type="range"]::-moz-range-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #c5d6e0;
+    }
+
+    .filter-amount input[type="range"]::-moz-range-progress {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--blue);
+    }
+
+    .filter-amount input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 3px solid var(--navy);
+      box-shadow: 2px 2px 0 var(--navy);
+      cursor: pointer;
+    }
+
+    .ar-row {
+      margin: 12px 0 0;
+    }
+
+    .ar-row .pill small {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.8;
+    }
+
+    #ar-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Saat unduh: kunci ke kotak frame, tanpa shadow/overflow yang bikin kanvas kelebihan */
+    .result-sheet.exporting {
+      margin: 0 !important;
+      box-shadow: none !important;
+      overflow: hidden !important;
+      position: relative !important;
+      top: auto !important;
+      left: auto !important;
+      right: auto !important;
+      bottom: auto !important;
+      transform: none !important;
+      max-width: none !important;
+    }
+
+    .result-sheet.exporting .stage,
+    .result-sheet.exporting #sticker-layer,
+    .result-sheet.exporting .plain {
+      overflow: hidden !important;
+    }
+
+    .result-sheet.exporting .knob,
+    .result-sheet.exporting .sticker-x {
+      display: none !important;
+    }
+
+    .result-sheet.exporting .sticker.on {
+      outline: none !important;
+    }
+
+    .result-sheet.exporting.soft-polaroid-gelap .cell {
+      transform: none !important;
+    }
+
+    .result-sheet.exporting.soft .plain {
+      box-shadow: none !important;
+    }
+
+    /* Desktop */
+    @media (min-width: 900px) {
+      body {
+        min-height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background:
+          radial-gradient(circle at 20% 20%, #005a9c 0, transparent 42%),
+          radial-gradient(circle at 80% 80%, #60c1e5 0, transparent 40%),
+          var(--navy);
+      }
+
+      .app {
+        width: min(1040px, 100%);
+        height: min(860px, calc(100dvh - 48px));
+        border-radius: 36px;
+        border: 4px solid var(--navy);
+        box-shadow: 10px 10px 0 #0d1f38;
+        padding: 36px 44px 28px 40px;
+      }
+
+      .mark { font-size: 56px; }
+
+      #home h1 { font-size: 20px; }
+
+      #home .choices,
+      #ldr .choices {
+        flex-direction: row;
+        align-items: stretch;
+        gap: 18px;
+      }
+
+      #home .choice {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: space-between;
+        min-height: 240px;
+        padding: 24px;
+        border-radius: 32px;
+      }
+
+      #home .choice .illus {
+        align-self: flex-end;
+        width: 72px;
+        height: 72px;
+        font-size: 30px;
+        border-radius: 24px;
+      }
+
+      #home .choice b { font-size: 28px; }
+
+      #ldr .choice {
+        min-height: 160px;
+      }
+
+      .row {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        overflow: visible;
+        scroll-snap-type: none;
+        padding-bottom: 0;
+      }
+
+      .tpl {
+        flex: none;
+        width: auto;
+      }
+
+      .tpl svg, .tpl img { height: 200px; }
+
+      .take-row { max-width: 420px; }
+
+      #booth.on {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        column-gap: 28px;
+        row-gap: 12px;
+      }
+
+      #booth .top { grid-column: 1 / -1; }
+
+      #booth .screen-scroll {
+        grid-column: 1;
+        grid-row: 2;
+      }
+
+      #booth .dock {
+        grid-column: 2;
+        grid-row: 2;
+        align-self: end;
+        background: transparent;
+        padding: 0 6px 8px 0;
+      }
+
+      #booth .capture-sheet.has-frame.sendiri .frame-pic,
+      #booth .capture-sheet.has-frame.v14 .frame-pic,
+      #booth .capture-sheet.has-frame.ldr .frame-pic {
+        max-height: min(62vh, 560px);
+      }
+
+      #booth .toggles,
+      #booth .ar-row,
+      #booth .cam-note {
+        width: 100%;
+      }
+
+      #result.on {
+        display: grid;
+        grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        column-gap: 28px;
+        row-gap: 10px;
+      }
+
+      #result .top { grid-column: 1 / -1; }
+
+      #result .screen-scroll {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+        column-gap: 28px;
+        align-content: start;
+      }
+
+      #result .screen-scroll > h1 { grid-column: 1 / -1; margin-bottom: 4px; }
+
+      #result .result-sheet {
+        grid-column: 1;
+        grid-row: 2 / 8;
+        align-self: start;
+        margin-top: 0;
+        position: sticky;
+        top: 0;
+      }
+
+      #result .edit-tools,
+      #result #edit-color,
+      #result .filters,
+      #result .filter-amount,
+      #result .tray {
+        grid-column: 2;
+      }
+
+      #result .dock {
+        grid-column: 2;
+        background: transparent;
+        padding: 0 6px 8px 0;
+      }
+
+      .sticker-badge.s1 { top: 24px; right: 28px; }
+      .sticker-badge.s2 { bottom: 32px; left: 28px; }
+      .sticker-badge.s3 { bottom: 32px; right: 28px; }
+      .sticker-badge.s4 { top: 24px; left: 28px; }
+    }
+
+    .sticker {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .sticker img, .tray button img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      display: block;
+    }
+
+    .tray button img { width: 32px; height: 32px; }
+
+    .take-block { margin: 0 0 16px; }
+    .take-block .series-head { margin-bottom: 8px; }
+    .take-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .take-row .pill {
+      width: 100%;
+      justify-content: center;
+      font-family: Fredoka, Nunito, sans-serif;
+      font-size: 18px;
+    }
+
+    /* Soft templates (CSS), aman copyright */
+    .frame-deco {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .frame-deco i {
+      position: absolute;
+      color: var(--blue);
+      font-size: 16px;
+      filter: drop-shadow(2px 2px 0 var(--navy));
+    }
+    .frame-deco .d1 { top: 6px; left: 8px; transform: rotate(-12deg); }
+    .frame-deco .d2 { top: 8px; right: 10px; transform: rotate(8deg); color: var(--sky); }
+    .frame-deco .d3 { bottom: 10px; left: 12px; transform: rotate(6deg); }
+    .frame-deco .d4 { bottom: 12px; right: 8px; transform: rotate(-10deg); color: #e85d75; }
+
+    .soft-strip-putih .plain,
+    .capture-sheet.soft-strip-putih .plain {
+      background: #f7f4ef !important;
+      border: 2px solid #2a2a2a;
+      border-radius: 2px;
+      padding: 10px 12px 28px;
+      box-shadow: 4px 4px 0 rgba(27, 54, 93, 0.25);
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .result-sheet.soft .stage {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .result-sheet.rame.soft {
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+
+    .result-sheet.soft .plain {
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+
+    .soft-film-yuk .stage,
+    .capture-sheet.soft-film-yuk .stage {
+      background: #1c1c1c;
+      border-radius: 4px;
+      padding: 10px 20px;
+      position: relative;
+      width: 100%;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    .capture-sheet.rame.soft-film-yuk .stage,
+    .capture-sheet.rame.soft-film-kertas .stage {
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .soft-film-yuk .plain,
+    .capture-sheet.soft-film-yuk .plain {
+      background: transparent !important;
+      gap: 8px;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    .soft-film-yuk .stage::before,
+    .soft-film-yuk .stage::after,
+    .capture-sheet.soft-film-yuk .stage::before,
+    .capture-sheet.soft-film-yuk .stage::after {
+      content: "";
+      position: absolute;
+      top: 10px;
+      bottom: 10px;
+      width: 9px;
+      background: repeating-linear-gradient(#efe6d6 0 7px, transparent 7px 14px);
+      border-radius: 2px;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .soft-film-yuk .stage::before,
+    .capture-sheet.soft-film-yuk .stage::before { left: 5px; }
+    .soft-film-yuk .stage::after,
+    .capture-sheet.soft-film-yuk .stage::after { right: 5px; }
+    .soft-film-yuk .cell,
+    .soft-film-yuk .hole,
+    .capture-sheet.soft-film-yuk .cell {
+      border: 1px solid #9aa0a6;
+      border-radius: 1px;
+    }
+    .soft-film-yuk .date-line { color: #60c1e5; font-size: 11px; letter-spacing: 0.08em; }
+
+    .soft-film-kertas .plain,
+    .capture-sheet.soft-film-kertas .plain {
+      background: #f4f1ea !important;
+      border: 2px solid #222;
+      border-radius: 2px;
+      padding: 12px 18px 16px;
+      position: relative;
+      width: 100%;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    .soft-film-kertas .plain::before,
+    .capture-sheet.soft-film-kertas .plain::before {
+      content: "PHOTO YUK  ·  MEMORY  ·  PY-26";
+      position: absolute;
+      left: 3px;
+      top: 50%;
+      transform: translateY(-50%) rotate(-90deg);
+      transform-origin: center;
+      font-size: 8px;
+      letter-spacing: 0.14em;
+      color: #444;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .soft-film-kertas .cell,
+    .capture-sheet.soft-film-kertas .cell {
+      border: 1px solid #111;
+      border-radius: 0;
+    }
+
+    .soft-scrap-abu .plain,
+    .capture-sheet.soft-scrap-abu .plain {
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.35), transparent 40%),
+        #e6e2da !important;
+      border: 3px solid var(--navy);
+      border-radius: 14px;
+      padding: 16px 14px 22px;
+      width: 100%;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    .soft-scrap-abu .cell,
+    .capture-sheet.soft-scrap-abu .cell {
+      border: 3px solid #fff;
+      box-shadow: 3px 3px 0 rgba(27,54,93,0.2);
+      border-radius: 4px;
+    }
+
+    .soft-polaroid-gelap {
+      background: #152238 !important;
+      border-color: #0d1726;
+    }
+    .soft-polaroid-gelap .plain,
+    .capture-sheet.soft-polaroid-gelap .plain {
+      background: transparent !important;
+      gap: 14px;
+      padding: 12px 10px 14px;
+      overflow: hidden;
+    }
+    .soft-polaroid-gelap .cell,
+    .capture-sheet.soft-polaroid-gelap .cell {
+      background: #dfe7f1;
+      border: 6px solid #eef3f8;
+      border-bottom-width: 18px;
+      border-radius: 2px;
+      box-shadow: 3px 3px 0 #0d1726;
+      transform: rotate(-1.5deg);
+    }
+    .soft-polaroid-gelap .cell:nth-child(even),
+    .capture-sheet.soft-polaroid-gelap .cell:nth-child(even) { transform: rotate(1.8deg); }
+    .soft-polaroid-gelap .date-line { color: #a0e0ef; }
+    .soft-polaroid-gelap .frame-deco i { color: #60c1e5; }
+
+    .soft-komik-titik .plain,
+    .capture-sheet.soft-komik-titik .plain {
+      background:
+        radial-gradient(circle, #222 1.2px, transparent 1.3px) 0 0 / 8px 8px,
+        #f3f3f0 !important;
+      border: 3px solid #111;
+      border-radius: 8px;
+      padding: 14px 12px 20px;
+      width: 100%;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    .soft-komik-titik .cell,
+    .capture-sheet.soft-komik-titik .cell {
+      border: 5px solid #fff;
+      outline: 2px solid #111;
+      border-bottom-width: 16px;
+      border-radius: 2px;
+      box-shadow: 3px 3px 0 #111;
+    }
+
+    .soft-zine-pop .plain,
+    .capture-sheet.soft-zine-pop .plain {
+      background:
+        linear-gradient(#dbe9ff 1px, transparent 1px) 0 0 / 100% 10px,
+        repeating-linear-gradient(90deg, #f7d6de 0 10px, #eaf8fb 10px 20px) !important;
+      border: 3px solid var(--navy);
+      border-radius: 12px;
+      padding: 14px;
+      width: 100%;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    .soft-zine-pop .cell,
+    .capture-sheet.soft-zine-pop .cell {
+      border: 3px solid var(--navy);
+      border-radius: 6px;
+      box-shadow: 3px 3px 0 var(--navy);
+    }
+
+    .soft-laut-biru .plain,
+    .capture-sheet.soft-laut-biru .plain {
+      background:
+        radial-gradient(circle at 20% 20%, #7ec8e3 0 18%, transparent 19%),
+        radial-gradient(circle at 80% 70%, #3a7ca5 0 14%, transparent 15%),
+        linear-gradient(160deg, #d7eef8, #5fa8d3 55%, #1b365d) !important;
+      border: 3px solid var(--navy);
+      border-radius: 16px;
+      padding: 14px;
+      width: 100%;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    .soft-laut-biru .cell,
+    .capture-sheet.soft-laut-biru .cell {
+      border: 4px solid #eaf8fb;
+      outline: 2px dashed #005a9c;
+      border-radius: 10px;
+      box-shadow: 3px 3px 0 rgba(27,54,93,0.35);
+    }
+    .soft-laut-biru .frame-deco i { color: #eaf8fb; }
+
+    #holes.plain.takes-1.sendiri,
+    #capture-holes.plain.takes-1.sendiri,
+    #holes.plain.takes-1.rame,
+    #capture-holes.plain.takes-1.rame { grid-template-columns: 1fr; }
+    #holes.plain.takes-2.rame,
+    #capture-holes.plain.takes-2.rame,
+    #holes.plain.takes-3.rame,
+    #capture-holes.plain.takes-3.rame,
+    #holes.plain.takes-4.rame,
+    #capture-holes.plain.takes-4.rame { grid-template-columns: 1fr 1fr; }
+    #holes.plain.takes-3.rame .cell:last-child,
+    #capture-holes.plain.takes-3.rame .cell:last-child {
+      grid-column: 1 / -1;
+      width: 70%;
+      justify-self: center;
+    }
+
+    .knob, .sticker-x { display: none; position: absolute; width: 18px; height: 18px; border-radius: 50%; touch-action: none; }
+
+    /* Desktop: bingkai edit hanya saat hover / sedang digeser */
+    @media (hover: hover) {
+      .sticker:hover,
+      .sticker.dragging {
+        outline: 3px solid var(--navy);
+        border-radius: 8px;
+      }
+
+      .sticker:hover .knob,
+      .sticker:hover .sticker-x,
+      .sticker.dragging .knob,
+      .sticker.dragging .sticker-x { display: block; }
+    }
+
+    /* Sentuh: bingkai edit hanya saat stiker dipilih */
+    @media (hover: none) {
+      .sticker.on {
+        outline: 3px solid var(--navy);
+        border-radius: 8px;
+      }
+
+      .sticker.on .knob,
+      .sticker.on .sticker-x { display: block; }
+    }
+
+    .knob {
+      right: -9px;
+      top: 50%;
+      margin-top: -9px;
+      background: var(--blue);
+      border: 2px solid var(--navy);
+      cursor: grab;
+    }
+
+    .sticker-x {
+      left: -9px;
+      top: -9px;
+      background: var(--card);
+      border: 2px solid var(--navy);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 14px;
+      text-align: center;
+    }
+
+    .tray {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      margin: 14px 0 4px;
+      padding: 10px 12px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      background: var(--card);
+      border: 3px solid var(--navy);
+      border-radius: 22px;
+      box-shadow: var(--shadow-sm);
+      scrollbar-width: thin;
+      scrollbar-color: var(--blue) var(--mist);
+      scroll-padding-inline: 12px;
+    }
+
+    .tray::after {
+      content: "";
+      flex: 0 0 8px;
+    }
+
+    .tray::-webkit-scrollbar { height: 8px; width: 0; }
+    .tray::-webkit-scrollbar-track { background: var(--mist); border-radius: 999px; }
+    .tray::-webkit-scrollbar-thumb {
+      background: var(--blue);
+      border-radius: 999px;
+      border: 2px solid var(--mist);
+    }
+
+    .tray[hidden] { display: none; }
+
+    .tray button {
+      flex: 0 0 auto;
+      height: 48px;
+      width: 48px;
+      padding: 0;
+      border-radius: 16px;
+      background: #eaf8fb;
+      border: 3px solid var(--navy);
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      place-items: center;
+    }
+
+    .dock .text-btn.stack {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 48px;
+      margin-top: 10px;
+      padding: 10px 16px;
+      border: 3px solid var(--navy);
+      border-radius: 999px;
+      background: var(--card);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dock .text-btn.stack:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--navy);
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <main class="app" data-screen="home">
+    <div class="doodle" aria-hidden="true">
+      <span class="sticker-badge s1"><i class="fa-solid fa-star"></i></span>
+      <span class="sticker-badge s2"><i class="fa-solid fa-camera"></i></span>
+      <span class="sticker-badge s3"><i class="fa-solid fa-heart"></i></span>
+      <span class="sticker-badge s4"><i class="fa-solid fa-face-smile"></i></span>
+    </div>
+
+    <section class="screen on" id="home" data-screen="home">
+      <div class="screen-scroll">
+        <div class="brand-row">
+          <p class="mark">photo yuk</p>
+        </div>
+        <h1>Mau foto yang mana?</h1>
+        <div class="choices">
+          <button class="choice mint" data-go="frame" data-mode="sendiri">
+            <span class="choice-copy"><b>Sendiri</b><span>Satu orang</span></span>
+            <span class="illus" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
+          </button>
+          <button class="choice lemon" data-go="frame" data-mode="rame">
+            <span class="choice-copy"><b>Rame</b><span>Beberapa orang, satu HP</span></span>
+            <span class="illus" aria-hidden="true"><i class="fa-solid fa-users"></i></span>
+          </button>
+          <button class="choice rose" data-go="ldr" data-mode="ldr">
+            <span class="choice-copy"><b>LDR</b><span>Dua HP, beda tempat</span></span>
+            <span class="illus" aria-hidden="true"><i class="fa-solid fa-mobile-screen-button"></i></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="ldr" data-screen="ldr">
+      <div class="top"><button class="text-btn nav-pill" data-go="home"><i class="fa-solid fa-arrow-left"></i> Kembali</button></div>
+      <div class="screen-scroll">
+        <h1>Kapan fotonya?</h1>
+        <div class="choices">
+          <button class="choice plain" data-go="frame" data-ldr="live">
+            <span class="choice-copy"><b>Live</b><span>Keduanya online, jepret bersamaan</span></span>
+            <span class="illus" aria-hidden="true"><i class="fa-solid fa-bolt"></i></span>
+          </button>
+          <button class="choice plain" data-go="frame" data-ldr="giliran">
+            <span class="choice-copy"><b>Giliran</b><span>Satu orang dulu, yang lain menyusul</span></span>
+            <span class="illus" aria-hidden="true"><i class="fa-solid fa-arrows-rotate"></i></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="frame" data-screen="frame">
+      <div class="top"><button class="text-btn nav-pill" id="back-frame"><i class="fa-solid fa-arrow-left"></i> Kembali</button></div>
+      <div class="screen-scroll">
+        <h1>Pilih template</h1>
+        <div class="take-block">
+          <div class="series-head"><h2>Berapa take?</h2><span>1–4 jepretan</span></div>
+          <div class="take-row" id="take-row">
+            <button class="pill" type="button" data-takes="1">1</button>
+            <button class="pill" type="button" data-takes="2">2</button>
+            <button class="pill" type="button" data-takes="3">3</button>
+            <button class="pill on" type="button" data-takes="4">4</button>
+          </div>
+        </div>
+        <div class="groups" id="frame-list"></div>
+        <label class="color-row" id="color-row">
+          <input type="color" id="bg-color" value="#a0e0ef" />
+          <span>Warna latar, bebas</span>
+        </label>
+        <label class="field">
+          <span>Tulisan</span>
+          <input id="caption" maxlength="40" placeholder="Boleh dikosongkan" />
+        </label>
+        <div id="ldr-profile" hidden>
+          <label class="field">
+            <span>Namamu (LDR)</span>
+            <input id="nama" maxlength="20" placeholder="Nama" />
+          </label>
+          <label class="field">
+            <span>Kotamu (LDR)</span>
+            <input id="kota" maxlength="24" placeholder="Kota" />
+          </label>
+        </div>
+      </div>
+      <div class="dock">
+        <button class="primary" id="use-frame"><i class="fa-solid fa-check"></i>Pakai template ini</button>
+      </div>
+    </section>
+
+    <section class="screen" id="room" data-screen="room">
+      <div class="top"><button class="text-btn nav-pill" id="back-room" type="button"><i class="fa-solid fa-arrow-left"></i> Kembali</button></div>
+      <div class="screen-scroll">
+        <h1 id="room-title">Ajak satu orang</h1>
+        <label class="field" id="partner-profile" hidden>
+          <span>Namamu</span>
+          <input id="partner-nama" maxlength="20" placeholder="Nama" />
+        </label>
+        <label class="field" id="partner-city-wrap" hidden>
+          <span>Kotamu</span>
+          <input id="partner-kota" maxlength="24" placeholder="Kota" />
+        </label>
+        <p class="code" id="kode">······</p>
+        <p class="status" id="room-status">Menyiapkan ruangan…</p>
+        <p class="status" id="room-link" hidden></p>
+      </div>
+      <div class="dock">
+        <button class="primary" id="room-action"><i class="fa-solid fa-link"></i>Salin tautan</button>
+      </div>
+    </section>
+
+    <section class="screen" id="booth" data-screen="booth">
+      <div class="top"><button class="text-btn nav-pill" id="back-booth"><i class="fa-solid fa-arrow-left"></i> Kembali</button></div>
+      <div class="screen-scroll">
+        <div class="finder-wrap">
+          <div class="shot-bar">
+            <p class="shot-label" id="shot-label">1 dari 4</p>
+            <div class="count-overlay" id="count-overlay" hidden>
+              <div class="count-num" id="count-num">5</div>
+              <p>Tetap di tempat</p>
+            </div>
+          </div>
+          <div class="capture-sheet sendiri" id="capture">
+            <div class="stage" id="capture-stage">
+              <div id="capture-holes"></div>
+              <img class="frame-pic" id="capture-frame" alt="" hidden />
+            </div>
+          </div>
+          <p class="hint" id="rame-hint" hidden>Jarakkan HP, masukkan semua orang.</p>
+          <div class="toggles" id="toggles">
+            <button class="flip" id="flip" type="button"><i class="fa-solid fa-camera-rotate"></i><span class="flip-copy"><b>Kamera</b><span>depan</span></span></button>
+            <button class="flip" id="mirror" type="button"><i class="fa-solid fa-arrows-left-right"></i><span class="flip-copy"><b>Cermin</b><span>hidup</span></span></button>
+          </div>
+          <p class="cam-note" id="cam-note" hidden></p>
+          <div class="filters ar-row" id="ar-looks"></div>
+        </div>
+      </div>
+      <div class="dock">
+        <button class="primary" id="shutter"><i class="fa-solid fa-camera"></i>Ambil foto</button>
+        <button class="primary" id="next-shot" type="button" hidden><i class="fa-solid fa-arrow-right"></i>Lanjut</button>
+        <button class="text-btn stack" id="retake" type="button" hidden><i class="fa-solid fa-rotate-left"></i> Ulang foto ini</button>
+      </div>
+    </section>
+
+    <section class="screen" id="result" data-screen="result">
+      <div class="top"><button class="text-btn nav-pill" data-go="home"><i class="fa-solid fa-house"></i> Beranda</button></div>
+      <div class="screen-scroll">
+        <h1 id="result-title">Edit foto</h1>
+        <div class="result-sheet sendiri" id="sheet">
+          <div class="stage" id="stage">
+            <div id="holes"></div>
+            <img class="frame-pic" id="frame-img" alt="" hidden />
+            <div id="sticker-layer"></div>
+          </div>
+          <p class="date-line" id="date-line" hidden></p>
+        </div>
+        <div class="edit-tools">
+          <button class="pill" id="toggle-date" type="button"><i class="fa-solid fa-calendar-day"></i> Tanggal</button>
+          <button class="pill" id="toggle-caption" type="button"><i class="fa-solid fa-font"></i> Tulisan</button>
+        </div>
+        <label class="color-row" id="edit-color" hidden>
+          <input type="color" id="edit-bg" value="#a0e0ef" />
+          <span>Warna latar</span>
+        </label>
+        <div class="filters" id="filters"></div>
+        <div class="filter-amount" id="filter-amount-row" hidden>
+          <label>Intensitas <span id="filter-amount-val">70%</span></label>
+          <input type="range" id="filter-amount" min="0" max="100" value="70" />
+        </div>
+        <div class="tray" id="tray"></div>
+      </div>
+      <div class="dock">
+        <button class="primary" id="save"><i class="fa-solid fa-download"></i>Simpan foto</button>
+        <button class="text-btn stack" id="undo" type="button"><i class="fa-solid fa-rotate-left"></i> Undo</button>
+      </div>
+    </section>
+
+    <section class="screen" id="share" data-screen="share">
+      <div class="screen-scroll">
+        <h1>Kirim ke temanmu</h1>
+        <p class="status" id="share-status">Temanmu mengisi bagian yang kosong lewat tautan ini.</p>
+        <p class="code" id="share-code">······</p>
+        <p class="status" id="share-link"></p>
+        <p class="status" id="share-wait">Halaman ini otomatis lanjut ke hasil saat teman selesai.</p>
+      </div>
+      <div class="dock">
+        <button class="primary" id="copy-done"><i class="fa-solid fa-link"></i>Salin tautan</button>
+        <button class="text-btn stack" id="share-home" type="button"><i class="fa-solid fa-house"></i> Beranda</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* Ubah angka ini untuk lama hitung mundur (detik) */
+    const COUNTDOWN_SEC = 5;
+
+    const slot = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#d7e4f8"/>`;
+    const stickers = [
+      "hati", "bintang", "bunga", "gelembung", "percik", "pita", "perangko", "tanda-seru",
+      "kucing-oren", "kucing-putih", "kucing-hitam", "kucing-pita", "kucing-tidur",
+      "kucing-halftone", "kucing-pisang", "kucing-duo-topi",
+      "kapibara-peace", "monyet-hati", "monyet-buket", "karakter-peluk",
+      "stitch-duduk", "stitch-melambai", "stitch-ceria", "stitch-hati", "stitch-jungkir",
+      "mr-bean", "will-smith",
+      "v7_shark-kucing-senyum", "v7_shark-kucing-tidur", "v7_shark-kucing-bayi",
+      "v7_shark-kucing-kesal", "v7_shark-kucing-marah", "v7_shark-kucing-malu",
+      "v7_kucing-mix-01-shark-dot", "v7_kucing-mix-02-marah-pita", "v7_kucing-mix-03-shark-putih",
+      "v7_kucing-mix-04-bunga", "v7_kucing-mix-05-pipi", "v7_kucing-mix-06-minum",
+      "v7_kucing-mix-07-kacamata", "v7_kucing-mix-08-membaca", "v7_kucing-mix-09-kumis-pita",
+      "v7_kucing-mix-10-anak-pita", "v7_kucing-mix-11-kacamata-hitam", "v7_kucing-mix-12-ponsel",
+      "v7_kucing-mix-13-tidur-pita", "v7_kucing-mix-14-shark-dot", "v7_kucing-mix-15-shark-putih",
+      "v7_kucing-mix-16-headphone"
+    ];
+
+    const catalogPng = [
+      ["strip-klasik", "Strip klasik", "Strip putih, footer Photo Yuk."],
+      ["film-yuk-hitam", "Film Yuk hitam", "Sprocket, kode PY-26."],
+      ["film-memory", "Film memory", "Pinggir kertas MEMORY."],
+      ["scrap-netral", "Scrap netral", "Kertas scrap tanpa tokoh."],
+      ["polaroid-navy", "Polaroid navy", "Polaroid di navy."],
+      ["komik-yuk", "Komik Yuk", "Halftone + badge Photo Yuk."],
+      ["zine-lagu", "Zine lagu", "Gingham + kertas bergaris."],
+      ["laut-yuk", "Laut Yuk", "Gelombang biru."],
+      ["film-35-yuk", "Film 35 Yuk", "Film 35mm kode PY."],
+      ["pastel-pop", "Pastel pop", "Pink, mint, dan bintang."],
+      ["lace-maroon", "Lace maroon", "Renda di tepi maroon."],
+      ["maroon-scrapbook", "Scrapbook", "Kertas tempel maroon."],
+      ["zine-merah", "Zine merah", "Cetak zine."],
+      ["boarding-pass", "Boarding pass", "Kartu jalan."],
+      ["checker-pop-hijau", "Checker hijau", "Kotak hijau."],
+      ["grid-pop-biru", "Grid biru", "Garis biru."],
+      ["film-perak", "Film perak", "Tepi film."]
+    ];
+
+    const catalogSoft = [
+      ["strip-putih", "Strip putih", "Strip klasik, tepi tebal bawah."],
+      ["film-yuk", "Film Yuk", "Film hitam, sprocket Photo Yuk."],
+      ["film-kertas", "Film kertas", "Pinggir kertas MEMORY PY-26."],
+      ["scrap-abu", "Scrap abu", "Kertas scrap + stiker FA."],
+      ["polaroid-gelap", "Polaroid gelap", "Polaroid miring di navy."],
+      ["komik-titik", "Komik titik", "Halftone, tanpa tokoh lisensi."],
+      ["zine-pop", "Zine pop", "Kertas bergaris + washi."],
+      ["laut-biru", "Laut biru", "Scrap laut, tanpa logo merek."]
+    ];
+
+    const catalogV14 = [
+      ["retro_merah", "Retro merah", "Kolase retro merah."],
+      ["scrapbook_biru", "Scrapbook biru", "Scrapbook biru laut."],
+      ["komik_merah", "Komik merah", "Komik polaroid merah."],
+      ["scrapbook_navy", "Scrapbook navy", "Polaroid di navy."],
+      ["film_sprocket", "Film sprocket", "Film sprocket gelap."],
+      ["film_putih", "Film putih", "Film putih kode tepi."],
+      ["film_gelap", "Film gelap", "Film gelap classic."],
+      ["polaroid_minimal", "Polaroid minimal", "Strip polaroid minimal."],
+      ["kolase_karakter", "Kolase karakter", "Kolase karakter netral."]
+    ];
+
+    const catalogV7 = [
+      ["v7_polaroid_tan", "Polaroid taupe", "Polaroid krem / taupe."],
+      ["v7_film_autumn", "Film autumn", "Film strip daun autumn."],
+      ["v7_film_bw_friends", "Film hitam putih", "Film strip hitam putih."],
+      ["v7_film_sunset", "Film senja", "Film strip senja hangat."],
+      ["v7_film_grain", "Film grain", "Film grain klasik."],
+      ["v7_film_doodles", "Film doodle", "Film strip doodle lucu."],
+      ["v7_oval_blue", "Oval biru", "Oval biru pastel."]
+    ];
+
+    const v14Slots = {
+      "retro_merah_1foto": [[53.444,26.500,35.444,17.938]],
+      "retro_merah_2foto": [[53.444,26.500,35.444,17.938],[53.778,48.062,35.000,19.688]],
+      "retro_merah_3foto": [[53.444,26.500,35.444,17.938],[53.778,48.062,35.000,19.688],[54.444,69.812,34.222,19.438]],
+      "retro_merah_4foto": [[53.444,26.500,35.444,17.938],[53.778,48.062,35.000,19.688],[54.667,69.938,15.667,19.188],[72.667,69.938,15.778,19.188]],
+      "scrapbook_biru_1foto": [[48.444,11.750,39.778,26.562]],
+      "scrapbook_biru_2foto": [[48.444,11.750,39.778,26.562],[11.556,52.125,43.000,20.812]],
+      "scrapbook_biru_3foto": [[48.444,11.750,39.778,26.562],[11.556,52.125,43.000,20.812],[66.667,63.500,29.000,15.438]],
+      "scrapbook_biru_4foto": [[48.444,11.750,39.778,26.562],[11.556,52.125,43.000,20.812],[66.667,63.500,29.000,15.438],[8.667,83.875,30.111,11.000]],
+      "komik_merah_1foto": [[6.222,5.688,42.889,25.062]],
+      "komik_merah_2foto": [[6.222,5.688,42.889,25.062],[56.000,25.250,40.333,30.688]],
+      "komik_merah_3foto": [[6.222,5.688,42.889,25.062],[56.000,25.250,40.333,30.688],[5.667,53.312,43.556,24.625]],
+      "komik_merah_4foto": [[6.222,5.688,42.889,25.062],[56.000,25.250,40.333,30.688],[5.889,53.438,20.333,24.375],[28.556,53.438,20.444,24.375]],
+      "scrapbook_navy_1foto": [[45.333,19.000,46.889,28.000]],
+      "scrapbook_navy_2foto": [[45.333,19.000,46.889,28.000],[11.889,57.625,53.000,25.375]],
+      "scrapbook_navy_3foto": [[45.333,19.000,46.889,28.000],[12.111,57.750,25.111,25.125],[39.556,57.750,25.111,25.125]],
+      "scrapbook_navy_4foto": [[45.556,19.125,22.000,27.750],[69.889,19.125,22.111,27.750],[12.111,57.750,25.111,25.125],[39.556,57.750,25.111,25.125]],
+      "film_sprocket_1foto": [[24.333,3.562,51.000,92.938]],
+      "film_sprocket_2foto": [[24.333,3.562,51.000,45.312],[24.333,51.125,51.000,45.375]],
+      "film_sprocket_3foto": [[24.333,3.562,51.000,29.438],[24.333,35.250,51.000,29.438],[24.333,66.938,51.000,29.562]],
+      "film_sprocket_4foto": [[24.333,3.562,51.000,21.500],[24.333,27.312,51.000,21.500],[24.333,51.062,51.000,21.500],[24.333,74.812,51.000,21.688]],
+      "film_putih_1foto": [[26.333,8.188,47.889,83.062]],
+      "film_putih_2foto": [[26.333,8.188,47.889,40.562],[26.333,50.688,47.889,40.562]],
+      "film_putih_3foto": [[26.333,8.188,47.889,26.375],[26.333,36.500,47.889,26.375],[26.333,64.812,47.889,26.438]],
+      "film_putih_4foto": [[26.333,8.188,47.889,19.312],[26.333,29.438,47.889,19.312],[26.333,50.688,47.889,19.312],[26.333,71.938,47.889,19.312]],
+      "film_gelap_1foto": [[13.556,3.188,73.222,93.250]],
+      "film_gelap_2foto": [[13.556,3.188,73.222,44.625],[13.556,51.750,73.222,44.688]],
+      "film_gelap_3foto": [[13.556,3.188,73.222,28.438],[13.556,35.562,73.222,28.438],[13.556,67.938,73.222,28.500]],
+      "film_gelap_4foto": [[13.556,3.188,73.222,20.312],[13.556,27.438,73.222,20.312],[13.556,51.688,73.222,20.312],[13.556,75.938,73.222,20.500]],
+      "polaroid_minimal_1foto": [[30.667,6.438,38.444,73.000]],
+      "polaroid_minimal_2foto": [[30.667,6.438,38.444,35.812],[30.667,43.562,38.444,35.875]],
+      "polaroid_minimal_3foto": [[30.667,6.438,38.444,23.438],[30.667,31.188,38.444,23.438],[30.667,55.938,38.444,23.500]],
+      "polaroid_minimal_4foto": [[30.667,6.438,38.444,17.250],[30.667,25.000,38.444,17.250],[30.667,43.562,38.444,17.250],[30.667,62.125,38.444,17.312]],
+      "kolase_karakter_1foto": [[19.556,29.750,61.000,21.188]],
+      "kolase_karakter_2foto": [[19.556,29.750,61.000,21.188],[20.333,61.875,60.444,21.000]],
+      "kolase_karakter_3foto": [[19.556,29.750,61.000,21.188],[20.556,62.000,28.778,20.750],[51.667,62.000,28.889,20.750]],
+      "kolase_karakter_4foto": [[19.778,29.875,29.111,20.938],[51.222,29.875,29.111,20.938],[20.556,62.000,28.778,20.750],[51.667,62.000,28.889,20.750]],
+      "v7_polaroid_tan_1foto": [[18.889,29.688,62.333,37.688]],
+      "v7_polaroid_tan_2foto": [[22.778,13.875,54.556,29.563],[22.778,53.562,54.556,29.563]],
+      "v7_polaroid_tan_3foto": [[23.778,10.062,52.556,20.688],[23.778,38.500,52.556,20.688],[23.778,66.938,52.556,20.688]],
+      "v7_polaroid_tan_4foto": [[23.778,6.562,52.556,16.000],[23.778,29.438,52.556,16.000],[23.778,52.312,52.556,16.000],[23.778,75.188,52.556,16.000]],
+      "v7_film_autumn_1foto": [[19.222,11.562,61.444,77.750]],
+      "v7_film_autumn_2foto": [[19.222,11.562,61.444,36.875],[19.222,52.375,61.444,36.938]],
+      "v7_film_autumn_3foto": [[19.222,11.562,61.444,23.250],[19.222,38.750,61.444,23.250],[19.222,65.938,61.444,23.375]],
+      "v7_film_autumn_4foto": [[19.222,11.562,61.444,16.438],[19.222,31.938,61.444,16.438],[19.222,52.312,61.444,16.438],[19.222,72.688,61.444,16.625]],
+      "v7_film_bw_friends_1foto": [[12.889,1.875,74.333,96.000]],
+      "v7_film_bw_friends_2foto": [[12.889,1.875,74.333,46.938],[12.889,50.875,74.333,47.000]],
+      "v7_film_bw_friends_3foto": [[12.889,1.875,74.333,30.625],[12.889,34.562,74.333,30.625],[12.889,67.250,74.333,30.625]],
+      "v7_film_bw_friends_4foto": [[12.889,1.875,74.333,22.438],[12.889,26.375,74.333,22.438],[12.889,50.875,74.333,22.438],[12.889,75.375,74.333,22.500]],
+      "v7_film_sunset_1foto": [[10.667,4.000,77.111,90.812]],
+      "v7_film_sunset_2foto": [[10.667,4.000,77.111,43.938],[10.667,50.875,77.111,43.938]],
+      "v7_film_sunset_3foto": [[10.667,4.000,77.111,28.312],[10.667,35.250,77.111,28.312],[10.667,66.500,77.111,28.312]],
+      "v7_film_sunset_4foto": [[10.667,4.000,77.111,20.500],[10.667,27.437,77.111,20.500],[10.667,50.875,77.111,20.500],[10.667,74.312,77.111,20.500]],
+      "v7_film_grain_1foto": [[10.333,2.000,80.111,95.500]],
+      "v7_film_grain_2foto": [[10.333,2.000,80.111,47.062],[10.333,50.375,80.111,47.125]],
+      "v7_film_grain_3foto": [[10.333,2.000,80.111,30.938],[10.333,34.250,80.111,30.938],[10.333,66.500,80.111,31.000]],
+      "v7_film_grain_4foto": [[10.333,2.000,80.111,22.875],[10.333,26.188,80.111,22.875],[10.333,50.375,80.111,22.875],[10.333,74.562,80.111,22.938]],
+      "v7_film_doodles_1foto": [[19.333,5.938,61.444,86.938]],
+      "v7_film_doodles_2foto": [[19.333,5.938,61.444,42.438],[19.333,50.438,61.444,42.438]],
+      "v7_film_doodles_3foto": [[19.333,5.938,61.444,27.562],[19.333,35.562,61.444,27.562],[19.333,65.188,61.444,27.688]],
+      "v7_film_doodles_4foto": [[19.333,5.938,61.444,20.188],[19.333,28.188,61.444,20.188],[19.333,50.438,61.444,20.188],[19.333,72.688,61.444,20.188]],
+      "v7_oval_blue_1foto": [[20.000,4.750,59.778,23.750]],
+      "v7_oval_blue_2foto": [[20.000,4.750,59.778,23.750],[21.222,34.312,58.333,22.312]],
+      "v7_oval_blue_3foto": [[20.000,4.750,59.778,23.750],[21.222,34.312,58.333,22.312],[21.000,63.562,58.667,22.812]],
+      "v7_oval_blue_4foto": [[20.000,4.750,59.778,23.750],[21.222,34.312,58.333,22.312],[21.000,64.188,28.444,21.812],[51.111,64.188,28.556,21.812]]
+    };
+
+    const softDeco = {
+      "scrap-abu": ["fa-heart", "fa-star", "fa-paw", "fa-face-smile"],
+      "polaroid-gelap": ["fa-book-open", "fa-camera-retro", "fa-headphones", "fa-seedling"],
+      "komik-titik": ["fa-bolt", "fa-mask", "fa-camera", "fa-heart"],
+      "zine-pop": ["fa-music", "fa-guitar", "fa-compact-disc", "fa-star"],
+      "laut-biru": ["fa-fish", "fa-water", "fa-anchor", "fa-star"]
+    };
+
+    const holeMap = {
+      sendiri: [[25, 5, 50, 19.5], [25, 27, 50, 19.5], [25, 49, 50, 19.3], [25, 70.8, 50, 19.5]],
+      rame: [[7, 11.3, 40.8, 35], [52.5, 11.3, 40.8, 35], [7, 53.3, 40.8, 35], [52.5, 53.3, 40.8, 35]],
+      // LDR: takes = total slot (max 4) — kiri host, kanan partner
+      ldr: [[22.7, 7.5, 25, 40], [52.3, 7.5, 25, 40], [22.7, 52, 25, 40], [52.3, 52, 25, 40]]
+    };
+
+    function plainArt(color, lined) {
+      const n = state.takes || 4;
+      const top = 12;
+      const bottom = 16;
+      const gap = 4;
+      const usable = 168 - top - bottom - gap * (n - 1);
+      const h = usable / n;
+      const holes = Array.from({ length: n }, (_, i) => slot(22, top + i * (h + gap), 76, h - 0.5)).join("");
+      const stroke = lined ? `<rect x="6" y="6" width="108" height="156" fill="none" stroke="#2c2825" stroke-width="3"/>` : "";
+      return `<svg viewBox="0 0 120 168"><rect width="120" height="168" rx="10" fill="${color}"/>${stroke}${holes}</svg>`;
+    }
+
+    function softArt(id) {
+      const fills = {
+        "strip-putih": "#f7f4ef",
+        "film-yuk": "#1c1c1c",
+        "film-kertas": "#f4f1ea",
+        "scrap-abu": "#e6e2da",
+        "polaroid-gelap": "#152238",
+        "komik-titik": "#f3f3f0",
+        "zine-pop": "#f7d6de",
+        "laut-biru": "#5fa8d3"
+      };
+      const holeFill = id === "film-yuk" || id === "polaroid-gelap" ? "#2a3544" : "#d7e4f8";
+      const n = state.takes || 4;
+      const top = 14;
+      const bottom = id === "strip-putih" ? 28 : 16;
+      const gap = 5;
+      const usable = 168 - top - bottom - gap * (n - 1);
+      const h = usable / n;
+      const holes = Array.from({ length: n }, (_, i) =>
+        `<rect x="24" y="${top + i * (h + gap)}" width="72" height="${h - 0.5}" rx="2" fill="${holeFill}"/>`
+      ).join("");
+      const sprocket = id === "film-yuk"
+        ? Array.from({ length: 10 }, (_, i) =>
+            `<rect x="6" y="${12 + i * 14}" width="8" height="7" rx="1" fill="#efe6d6"/><rect x="106" y="${12 + i * 14}" width="8" height="7" rx="1" fill="#efe6d6"/>`
+          ).join("")
+        : "";
+      return `<svg viewBox="0 0 120 168"><rect width="120" height="168" rx="8" fill="${fills[id] || "#eee"}"/>${sprocket}${holes}</svg>`;
+    }
+
+    function variant() {
+      return state.mode === "ldr" ? "ldr" : state.mode;
+    }
+
+    function frameSrc(id) {
+      return "/assets/frames/" + id + "-" + variant() + ".png";
+    }
+
+    function v14Key(id, takes) {
+      return id + "_" + takes + "foto";
+    }
+
+    function v14Src(id, takes) {
+      return "/assets/frames/" + v14Key(id, takes || state.takes) + ".png";
+    }
+
+    function isPngFrame(id) {
+      return catalogPng.some(([key]) => key === id);
+    }
+
+    function isV14Frame(id) {
+      return catalogV14.some(([key]) => key === id) || catalogV7.some(([key]) => key === id);
+    }
+
+    function isSoftFrame(id) {
+      return catalogSoft.some(([key]) => key === id);
+    }
+
+    function isPlainFrame(id) {
+      return id === "polos" || id === "garis";
+    }
+
+    function usesCutFrame(id) {
+      return isPngFrame(id) || isV14Frame(id);
+    }
+
+    function holeCount(kind) {
+      // LDR: takes = total slot hasil (mis. 4), dibagi 2 device
+      return state.takes;
+    }
+
+    function holesForFrame(kind) {
+      if (isV14Frame(state.frame)) return v14Slots[v14Key(state.frame, state.takes)] || [];
+      if (kind === "ldr") return holeMap.ldr.slice(0, state.takes);
+      return holeMap[kind] || [];
+    }
+
+    function shotsNeeded(role) {
+      const who = role || state.role;
+      if (state.mode !== "ldr") return state.takes;
+      let n = 0;
+      for (let i = 0; i < state.takes; i++) {
+        if (who === "partner" ? i % 2 === 1 : i % 2 === 0) n += 1;
+      }
+      return n;
+    }
+
+    function bothSidesReady() {
+      return state.hostShots.length >= shotsNeeded("host")
+        && state.partnerShots.length >= shotsNeeded("partner");
+    }
+
+    function decoHTML(id) {
+      const icons = softDeco[id];
+      if (!icons) return "";
+      return `<div class="frame-deco" aria-hidden="true">${icons.map((name, i) =>
+        `<i class="fa-solid ${name} d${i + 1}"></i>`
+      ).join("")}</div>`;
+    }
+
+    function seriesList() {
+      const siap = ["Siap pakai", [
+        ["polos", "Polos", "Latarnya kamu yang pilih."],
+        ["garis", "Garis", "Sama, dengan garis tipis."]
+      ]];
+      const v14 = ["Template 1–4", catalogV14];
+      const v7 = ["Paket v7", catalogV7];
+      const soft = ["Gaya baru", catalogSoft];
+      const png = state.takes === 4
+        ? [["Koleksi PNG (4 take)", catalogPng]]
+        : [["Koleksi PNG", [["__png-hint", "Khusus 4 take", "Pilih 4 take untuk pakai frame PNG."]]]];
+      return [siap, v7, v14, soft, ...png];
+    }
+
+    const filters = ["Asli", "Lembut", "Hangat", "Dingin", "Mono", "Film", "Retro", "Klasik", "Vintage", "Fade", "Noir", "Pop"];
+    const arLooks = [
+      ["off", "Tanpa AR", "fa-ban"],
+      ["kucing", "Kucing", "fa-cat"],
+      ["kacamata", "Kacamata", "fa-glasses"],
+      ["mahkota", "Mahkota", "fa-crown"],
+      ["hati", "Hati", "fa-heart"]
+    ];
+
+    const state = {
+      mode: "sendiri",
+      ldr: null,
+      role: "host",
+      roomCode: "",
+      hostShots: [],
+      partnerShots: [],
+      frame: "polos",
+      takes: 4,
+      color: "#a0e0ef",
+      filter: "asli",
+      filterAmount: 70,
+      showDate: false,
+      showCaption: false,
+      arLook: "off",
+      placed: [],
+      history: [],
+      seeded: false,
+      selectedSticker: null,
+      stickerSeq: 1,
+      shot: 1,
+      shots: [],
+      phase: "ready",
+      facing: "depan",
+      mirror: true,
+      linked: false
+    };
+
+    let roomUnsub = null;
+    let roomPollTimer = 0;
+
+    function ldrConfigured() {
+      return window.PhotoYukLdr && PhotoYukLdr.isConfigured();
+    }
+
+    function stopRoomWatch() {
+      if (roomUnsub) {
+        roomUnsub();
+        roomUnsub = null;
+      }
+      if (roomPollTimer) {
+        clearInterval(roomPollTimer);
+        roomPollTimer = 0;
+      }
+    }
+
+    function applyRoomRow(row) {
+      if (!row) return;
+      if (Array.isArray(row.host_shots)) state.hostShots = row.host_shots;
+      if (Array.isArray(row.partner_shots)) state.partnerShots = row.partner_shots;
+      if (row.filter) state.filter = row.filter;
+      if (row.filter_amount != null) state.filterAmount = row.filter_amount;
+      if (row.show_date != null) state.showDate = !!row.show_date;
+      if (row.show_caption != null) state.showCaption = !!row.show_caption;
+      if (row.caption != null) document.getElementById("caption").value = row.caption || "";
+      if (row.color) state.color = row.color;
+    }
+
+    function openCombinedResult() {
+      stopRoomWatch();
+      stopArLoop();
+      stopCamera();
+      state.shots = shotsForRole().slice();
+      state.seeded = false;
+      paintResult();
+      show("result");
+      document.getElementById("save").innerHTML = '<i class="fa-solid fa-download"></i>Simpan foto';
+    }
+
+    function watchLdrRoom(onReady) {
+      if (!ldrConfigured() || !state.roomCode) return;
+      stopRoomWatch();
+      const handle = (row) => {
+        applyRoomRow(row);
+        if (bothSidesReady()) {
+          if (typeof onReady === "function") onReady();
+          else openCombinedResult();
+        }
+      };
+      try {
+        roomUnsub = PhotoYukLdr.subscribeRoom(state.roomCode, handle);
+      } catch (err) {
+        console.warn(err);
+      }
+      roomPollTimer = setInterval(async () => {
+        try {
+          const row = await PhotoYukLdr.getRoom(state.roomCode);
+          handle(row);
+        } catch (err) {
+          /* ignore poll errors */
+        }
+      }, 2000);
+    }
+
+    function syncLdrProfileUi() {
+      const box = document.getElementById("ldr-profile");
+      if (box) box.hidden = state.mode !== "ldr";
+    }
+
+    function setRoomCodeUi(code) {
+      state.roomCode = code || "";
+      const kode = document.getElementById("kode");
+      const shareCode = document.getElementById("share-code");
+      if (kode) kode.textContent = state.roomCode || "······";
+      if (shareCode) shareCode.textContent = state.roomCode || "······";
+      const link = state.roomCode && window.PhotoYukLdr ? PhotoYukLdr.shareUrl(state.roomCode) : "";
+      const roomLink = document.getElementById("room-link");
+      const shareLink = document.getElementById("share-link");
+      if (roomLink) {
+        roomLink.hidden = !link;
+        roomLink.textContent = link;
+      }
+      if (shareLink) shareLink.textContent = link;
+    }
+
+    function shotsForRole() {
+      return state.role === "partner" ? state.partnerShots : state.hostShots;
+    }
+
+    function setShotsForRole(list) {
+      if (state.role === "partner") state.partnerShots = list;
+      else state.hostShots = list;
+      state.shots = list.slice();
+    }
+
+    function mergedLdrShot(index) {
+      if (index % 2 === 0) return state.hostShots[index / 2] || null;
+      return state.partnerShots[(index - 1) / 2] || null;
+    }
+
+    let faceLandmarker = null;
+    let arRaf = 0;
+    let lastArVideoTime = -1;
+    let arReady = false;
+    let arNoteShown = false;
+
+    function mix(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function filterCss(name, amount) {
+      if (!name || name === "asli" || amount <= 0) return "none";
+      const t = Math.min(100, Math.max(0, amount)) / 100;
+      if (name === "lembut") {
+        return `contrast(${mix(1, 0.92, t)}) saturate(${mix(1, 0.75, t)}) brightness(${mix(1, 1.08, t)})`;
+      }
+      if (name === "hangat") {
+        return `sepia(${0.45 * t}) saturate(${mix(1, 1.15, t)})`;
+      }
+      if (name === "dingin") {
+        return `saturate(${mix(1, 0.75, t)}) hue-rotate(${18 * t}deg)`;
+      }
+      if (name === "mono") {
+        return `grayscale(${t}) contrast(${mix(1, 1.05, t)})`;
+      }
+      if (name === "film") {
+        return `contrast(${mix(1, 1.12, t)}) saturate(${mix(1, 0.65, t)}) sepia(${0.2 * t})`;
+      }
+      if (name === "retro") {
+        return `contrast(${mix(1, 1.12, t)}) sepia(${0.35 * t}) saturate(${mix(1, 1.25, t)}) hue-rotate(${-12 * t}deg)`;
+      }
+      if (name === "klasik") {
+        return `sepia(${0.22 * t}) contrast(${mix(1, 1.06, t)}) brightness(${mix(1, 1.03, t)}) saturate(${mix(1, 0.9, t)})`;
+      }
+      if (name === "vintage") {
+        return `sepia(${0.4 * t}) contrast(${mix(1, 0.9, t)}) saturate(${mix(1, 0.8, t)}) brightness(${mix(1, 1.06, t)})`;
+      }
+      if (name === "fade") {
+        return `contrast(${mix(1, 0.84, t)}) brightness(${mix(1, 1.12, t)}) saturate(${mix(1, 0.7, t)})`;
+      }
+      if (name === "noir") {
+        return `grayscale(${t}) contrast(${mix(1, 1.28, t)}) brightness(${mix(1, 0.94, t)})`;
+      }
+      if (name === "pop") {
+        return `saturate(${mix(1, 1.65, t)}) contrast(${mix(1, 1.15, t)}) brightness(${mix(1, 1.04, t)})`;
+      }
+      return "none";
+    }
+
+    function applyPhotoFilters(root) {
+      const css = filterCss(state.filter, state.filterAmount);
+      (root || document).querySelectorAll(".shot-pic, .scene").forEach((node) => {
+        node.style.filter = css;
+      });
+    }
+
+    function overlayLineText() {
+      const caption = document.getElementById("caption").value.trim();
+      const today = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+      const parts = [];
+      if (state.showDate) parts.push(today);
+      if (state.showCaption && caption) parts.push(caption);
+      return parts.join(" · ");
+    }
+
+    function syncDateUi() {
+      const line = document.getElementById("date-line");
+      const dateBtn = document.getElementById("toggle-date");
+      const captionBtn = document.getElementById("toggle-caption");
+      const sheet = document.getElementById("sheet");
+      const text = overlayLineText();
+      const visible = text.length > 0;
+      line.textContent = text;
+      line.hidden = !visible;
+      sheet.classList.toggle("has-date", visible);
+      dateBtn.classList.toggle("on", state.showDate);
+      captionBtn.classList.toggle("on", state.showCaption);
+    }
+
+    function syncFilterAmountUi() {
+      const row = document.getElementById("filter-amount-row");
+      const input = document.getElementById("filter-amount");
+      const label = document.getElementById("filter-amount-val");
+      const show = state.filter !== "asli";
+      row.hidden = !show;
+      input.value = String(state.filterAmount);
+      input.style.setProperty("--pct", state.filterAmount + "%");
+      label.textContent = state.filterAmount + "%";
+    }
+
+    const screens = [...document.querySelectorAll(".screen")];
+
+    function show(id) {
+      screens.forEach((node) => {
+        const on = node.id === id;
+        node.classList.toggle("on", on);
+        node.hidden = !on;
+      });
+      document.querySelector(".app").dataset.screen = id;
+    }
+
+    function slotOrder(kind) {
+      if (kind === "ldr" || state.mode === "ldr") {
+        const out = [];
+        for (let i = 0; i < state.takes; i++) {
+          if (state.role === "partner" ? i % 2 === 1 : i % 2 === 0) out.push(i);
+        }
+        return out;
+      }
+      return Array.from({ length: state.takes }, (_, i) => i);
+    }
+
+    let mediaStream = null;
+    let camFacing = null;
+
+    function setCamNote(text) {
+      const note = document.getElementById("cam-note");
+      if (!note) return;
+      note.textContent = text || "";
+      note.hidden = !text;
+    }
+
+    function stopCamera() {
+      if (!mediaStream) return;
+      mediaStream.getTracks().forEach((track) => track.stop());
+      mediaStream = null;
+      camFacing = null;
+    }
+
+    async function ensureCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setCamNote("Browser ini belum mendukung kamera.");
+        return null;
+      }
+      const want = state.facing === "depan" ? "user" : "environment";
+      if (mediaStream && camFacing === want) return mediaStream;
+      stopCamera();
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: want },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 }
+          },
+          audio: false
+        });
+        camFacing = want;
+        setCamNote("");
+        return mediaStream;
+      } catch (err) {
+        setCamNote("Izinkan akses kamera di browser, lalu coba lagi.");
+        return null;
+      }
+    }
+
+    async function ensureFaceLandmarker() {
+      if (faceLandmarker) return faceLandmarker;
+      try {
+        const vision = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm");
+        const fileset = await vision.FilesetResolver.forVisionTasks(
+          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+        );
+        faceLandmarker = await vision.FaceLandmarker.createFromOptions(fileset, {
+          baseOptions: {
+            modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+            delegate: "GPU"
+          },
+          runningMode: "VIDEO",
+          numFaces: 1
+        });
+        arReady = true;
+        return faceLandmarker;
+      } catch (err) {
+        arReady = false;
+        if (!arNoteShown) {
+          setCamNote("AR butuh jaringan untuk model wajah. Filter warna tetap jalan.");
+          arNoteShown = true;
+        }
+        return null;
+      }
+    }
+
+    function stopArLoop() {
+      if (arRaf) cancelAnimationFrame(arRaf);
+      arRaf = 0;
+      lastArVideoTime = -1;
+    }
+
+    function landmarkXY(landmarks, index, w, h) {
+      const point = landmarks[index];
+      return [point.x * w, point.y * h];
+    }
+
+    function drawArLook(ctx, landmarks, w, h, look) {
+      if (!look || look === "off" || !landmarks) return;
+      const [lx, ly] = landmarkXY(landmarks, 33, w, h);
+      const [rx, ry] = landmarkXY(landmarks, 263, w, h);
+      const [nx, ny] = landmarkXY(landmarks, 1, w, h);
+      const [fx, fy] = landmarkXY(landmarks, 10, w, h);
+      const eyeDist = Math.hypot(rx - lx, ry - ly) || 40;
+      const angle = Math.atan2(ry - ly, rx - lx);
+
+      ctx.save();
+      if (look === "kacamata") {
+        ctx.translate((lx + rx) / 2, (ly + ry) / 2);
+        ctx.rotate(angle);
+        const rw = eyeDist * 0.55;
+        const rh = eyeDist * 0.35;
+        const gap = eyeDist * 0.18;
+        ctx.strokeStyle = "#1b365d";
+        ctx.fillStyle = "rgba(96,193,229,0.35)";
+        ctx.lineWidth = Math.max(2, eyeDist * 0.08);
+        ctx.beginPath();
+        ctx.ellipse(-gap - rw * 0.15, 0, rw, rh, 0, 0, Math.PI * 2);
+        ctx.ellipse(gap + rw * 0.15, 0, rw, rh, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-gap + rw * 0.7, 0);
+        ctx.lineTo(gap - rw * 0.7, 0);
+        ctx.stroke();
+      } else if (look === "kucing") {
+        const ear = eyeDist * 0.7;
+        [[fx - eyeDist * 0.55, fy - eyeDist * 0.2], [fx + eyeDist * 0.55, fy - eyeDist * 0.2]].forEach(([ex, ey], i) => {
+          ctx.save();
+          ctx.translate(ex, ey);
+          ctx.rotate(angle + (i ? 0.35 : -0.35));
+          ctx.fillStyle = "#f4a261";
+          ctx.strokeStyle = "#1b365d";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(0, ear);
+          ctx.lineTo(-ear * 0.55, -ear * 0.2);
+          ctx.lineTo(ear * 0.55, -ear * 0.2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#e76f51";
+          ctx.beginPath();
+          ctx.moveTo(0, ear * 0.55);
+          ctx.lineTo(-ear * 0.25, 0);
+          ctx.lineTo(ear * 0.25, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        });
+        ctx.fillStyle = "#e76f51";
+        ctx.beginPath();
+        ctx.ellipse(nx, ny + eyeDist * 0.15, eyeDist * 0.12, eyeDist * 0.08, angle, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (look === "mahkota") {
+        ctx.translate(fx, fy - eyeDist * 0.35);
+        ctx.rotate(angle);
+        const cw = eyeDist * 1.6;
+        const ch = eyeDist * 0.9;
+        ctx.fillStyle = "#e2b143";
+        ctx.strokeStyle = "#1b365d";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-cw / 2, ch * 0.35);
+        ctx.lineTo(-cw / 2, -ch * 0.1);
+        ctx.lineTo(-cw * 0.2, ch * 0.15);
+        ctx.lineTo(0, -ch * 0.45);
+        ctx.lineTo(cw * 0.2, ch * 0.15);
+        ctx.lineTo(cw / 2, -ch * 0.1);
+        ctx.lineTo(cw / 2, ch * 0.35);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (look === "hati") {
+        const drawHeart = (x, y, s) => {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.scale(s, s);
+          ctx.fillStyle = "#e85d75";
+          ctx.strokeStyle = "#1b365d";
+          ctx.lineWidth = 2 / s;
+          ctx.beginPath();
+          ctx.moveTo(0, 3);
+          ctx.bezierCurveTo(-5, -2, -10, 2, 0, 10);
+          ctx.bezierCurveTo(10, 2, 5, -2, 0, 3);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        };
+        drawHeart(fx - eyeDist * 0.7, fy - eyeDist * 0.5, eyeDist * 0.08);
+        drawHeart(fx + eyeDist * 0.7, fy - eyeDist * 0.45, eyeDist * 0.07);
+        drawHeart(fx, fy - eyeDist * 0.85, eyeDist * 0.09);
+      }
+      ctx.restore();
+    }
+
+    function syncArCanvasSize(canvas, video) {
+      const rect = video.getBoundingClientRect();
+      const w = Math.max(1, Math.round(rect.width));
+      const h = Math.max(1, Math.round(rect.height));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+    }
+
+    function startArLoop() {
+      stopArLoop();
+      if (state.arLook === "off" || state.phase !== "ready") return;
+      const tick = async () => {
+        const video = document.getElementById("live-video");
+        const canvas = document.getElementById("ar-canvas");
+        if (!video || !canvas || state.phase !== "ready" || state.arLook === "off") {
+          arRaf = 0;
+          return;
+        }
+        if (video.readyState >= 2) {
+          syncArCanvasSize(canvas, video);
+          const ctx = canvas.getContext("2d");
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          const landmarker = await ensureFaceLandmarker();
+          if (landmarker && video.currentTime !== lastArVideoTime) {
+            lastArVideoTime = video.currentTime;
+            const result = landmarker.detectForVideo(video, performance.now());
+            const face = result.faceLandmarks && result.faceLandmarks[0];
+            if (face) {
+              if (state.mirror) {
+                ctx.save();
+                ctx.translate(canvas.width, 0);
+                ctx.scale(-1, 1);
+                drawArLook(ctx, face, canvas.width, canvas.height, state.arLook);
+                ctx.restore();
+              } else {
+                drawArLook(ctx, face, canvas.width, canvas.height, state.arLook);
+              }
+            }
+          }
+        }
+        arRaf = requestAnimationFrame(tick);
+      };
+      arRaf = requestAnimationFrame(tick);
+    }
+
+    function mountLiveCamera() {
+      if (state.phase !== "ready") {
+        stopArLoop();
+        return;
+      }
+      const liveNode = document.querySelector("#capture-holes .live");
+      if (!liveNode) return;
+      let video = document.getElementById("live-video");
+      if (!video) {
+        video = document.createElement("video");
+        video.id = "live-video";
+        video.setAttribute("playsinline", "");
+        video.setAttribute("autoplay", "");
+        video.muted = true;
+        video.playsInline = true;
+        video.autoplay = true;
+      }
+      liveNode.innerHTML = "";
+      liveNode.appendChild(video);
+      const arCanvas = document.createElement("canvas");
+      arCanvas.id = "ar-canvas";
+      liveNode.appendChild(arCanvas);
+      video.classList.toggle("mirror", state.mirror);
+      ensureCamera().then((stream) => {
+        if (!stream || !document.getElementById("live-video")) return;
+        const node = document.getElementById("live-video");
+        if (node.srcObject !== stream) node.srcObject = stream;
+        node.play().catch(() => {});
+        startArLoop();
+      });
+    }
+
+    // Samakan dengan CSS #live-video { object-position: center 40%; }
+    const CAPTURE_FOCUS_X = 0.5;
+    const CAPTURE_FOCUS_Y = 0.4;
+
+    function liveHoleAspect() {
+      const live = document.querySelector("#capture-holes .hole.live, #capture-holes .cell.live");
+      if (live) {
+        // clientWidth/Height = ukuran layout (aman kalau cell di-rotate); bukan AABB getBoundingClientRect
+        const w = live.clientWidth;
+        const h = live.clientHeight;
+        if (w > 2 && h > 2) return w / h;
+      }
+      if (isV14Frame(state.frame) || isPngFrame(state.frame)) {
+        const kind = state.mode === "ldr" ? "ldr" : state.mode;
+        const boxes = holesForFrame(isV14Frame(state.frame) ? "sendiri" : kind);
+        const order = slotOrder(kind);
+        const index = order[Math.min(state.shots.length, Math.max(0, order.length - 1))];
+        const box = boxes[index];
+        if (box && box[2] > 0 && box[3] > 0) return box[2] / box[3];
+      }
+      const kind = state.mode === "ldr" ? "ldr" : state.mode;
+      if (kind === "rame") return 3 / 2;
+      if (kind === "ldr") return 1;
+      return 4 / 5;
+    }
+
+    function coverCropRect(srcW, srcH, outW, outH, focusX, focusY) {
+      const scale = Math.max(outW / srcW, outH / srcH);
+      const sw = outW / scale;
+      const sh = outH / scale;
+      const fx = focusX == null ? 0.5 : focusX;
+      const fy = focusY == null ? 0.5 : focusY;
+      let sx = fx * srcW - sw / 2;
+      let sy = fy * srcH - sh / 2;
+      sx = Math.max(0, Math.min(srcW - sw, sx));
+      sy = Math.max(0, Math.min(srcH - sh, sy));
+      return { sx, sy, sw, sh };
+    }
+
+    function grabShot() {
+      const video = document.getElementById("live-video");
+      if (!video || !video.videoWidth) return null;
+
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
+      const aspect = liveHoleAspect();
+
+      // Output = rasio lubang, sedekat mungkin ke resolusi kamera (max 2048)
+      const maxEdge = Math.min(2048, Math.max(vw, vh, 1600));
+      let outW;
+      let outH;
+      if (aspect >= 1) {
+        outW = maxEdge;
+        outH = Math.max(2, Math.round(maxEdge / aspect));
+      } else {
+        outH = maxEdge;
+        outW = Math.max(2, Math.round(maxEdge * aspect));
+      }
+
+      // Cover-crop dengan fokus sama seperti CSS object-position: center 40%
+      const { sx, sy, sw, sh } = coverCropRect(vw, vh, outW, outH, CAPTURE_FOCUS_X, CAPTURE_FOCUS_Y);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = outW;
+      canvas.height = outH;
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(video, sx, sy, sw, sh, 0, 0, outW, outH);
+
+      if (state.arLook !== "off" && faceLandmarker) {
+        try {
+          const result = faceLandmarker.detectForVideo(video, performance.now());
+          const face = result.faceLandmarks && result.faceLandmarks[0];
+          if (face) {
+            const mapped = face.map((point) => ({
+              x: (point.x * vw - sx) / sw,
+              y: (point.y * vh - sy) / sh,
+              z: point.z
+            }));
+            drawArLook(ctx, mapped, outW, outH, state.arLook);
+          }
+        } catch (err) {
+          /* ignore bake failure */
+        }
+      }
+
+      // Bake cermin ke bitmap — hindari scaleX CSS yang sering menggeser foto
+      const SHOT_JPEG_Q = 0.95;
+      if (state.mirror) {
+        const flipped = document.createElement("canvas");
+        flipped.width = outW;
+        flipped.height = outH;
+        const fctx = flipped.getContext("2d");
+        fctx.imageSmoothingEnabled = true;
+        fctx.imageSmoothingQuality = "high";
+        fctx.translate(outW, 0);
+        fctx.scale(-1, 1);
+        fctx.drawImage(canvas, 0, 0);
+        return flipped.toDataURL("image/jpeg", SHOT_JPEG_Q);
+      }
+      return canvas.toDataURL("image/jpeg", SHOT_JPEG_Q);
+    }
+
+    function sceneHTML(shotOrIndex, _mirror, filtered) {
+      const shot = typeof shotOrIndex === "object" && shotOrIndex
+        ? shotOrIndex
+        : state.shots[shotOrIndex];
+      if (shot && shot.data) {
+        return `<img class="shot-pic" src="${shot.data}" alt="" style="filter:${filtered ? filterCss(state.filter, state.filterAmount) : "none"}">`;
+      }
+      const fallback = typeof shotOrIndex === "number" ? shotOrIndex : 0;
+      return `<div class="scene s${fallback % 4}" style="filter:${filtered ? filterCss(state.filter, state.filterAmount) : "none"}"></div>`;
+    }
+
+    function holeRole(index, order) {
+      const slot = order.indexOf(index);
+      if (slot === -1) return "wait";
+      if (slot < state.shots.length) return "shot";
+      if (state.phase === "ready" && slot === state.shots.length) return "live";
+      return "wait";
+    }
+
+    function holeMark(index, order) {
+      const role = holeRole(index, order);
+      const slot = order.indexOf(index);
+      const just = state.phase === "review" && role === "shot" && slot === state.shots.length - 1;
+      return role + (just ? " just" : "");
+    }
+
+    function paintCapture() {
+      const kind = state.mode === "ldr" ? "ldr" : state.mode;
+      const png = isPngFrame(state.frame);
+      const v14 = isV14Frame(state.frame);
+      const soft = isSoftFrame(state.frame);
+      const sheet = document.getElementById("capture");
+      const layout = v14 ? "sendiri" : kind;
+      sheet.className = "capture-sheet " + layout
+        + (png || v14 ? " has-frame" : "")
+        + (v14 ? " v14" : "")
+        + (soft ? " soft soft-" + state.frame : "");
+      const holes = document.getElementById("capture-holes");
+      const pic = document.getElementById("capture-frame");
+      const order = slotOrder(kind);
+      if (state.mode === "ldr") state.shots = shotsForRole().slice();
+      const innerFor = (index) => {
+        if (kind === "ldr") {
+          const shot = mergedLdrShot(index);
+          if (shot) return sceneHTML(shot, false, false);
+          const slot = order.indexOf(index);
+          const role = holeRole(index, order);
+          if (role === "live") return "";
+          return "";
+        }
+        const slot = order.indexOf(index);
+        const role = holeRole(index, order);
+        if (role === "shot") return sceneHTML(state.shots[slot], false, false);
+        if (role === "live") return "";
+        return "";
+      };
+      if (png || v14) {
+        holes.className = "cut";
+        holes.style.background = "";
+        holes.style.boxShadow = "";
+        holes.innerHTML = holesForFrame(kind).map((box, index) => `
+          <div class="hole ${holeMark(index, order)}" style="left:${box[0]}%;top:${box[1]}%;width:${box[2]}%;height:${box[3]}%">${innerFor(index)}</div>
+        `).join("");
+        pic.hidden = false;
+        pic.src = v14 ? v14Src(state.frame) : frameSrc(state.frame);
+      } else {
+        const count = holeCount(kind);
+        holes.className = "plain " + kind + " takes-" + state.takes;
+        holes.style.background = isPlainFrame(state.frame) ? state.color : "";
+        holes.style.boxShadow = state.frame === "garis" ? "inset 0 0 0 2px #2c2825" : "";
+        holes.innerHTML = Array.from({ length: count }, (_, index) => `<div class="cell ${holeMark(index, order)}">${innerFor(index)}</div>`).join("")
+          + decoHTML(state.frame);
+        pic.hidden = true;
+        pic.removeAttribute("src");
+      }
+      const need = shotsNeeded();
+      document.getElementById("shot-label").textContent = state.shot + " dari " + need;
+      document.getElementById("flip").innerHTML = state.facing === "depan"
+        ? '<i class="fa-solid fa-camera-rotate"></i><span class="flip-copy"><b>Kamera</b><span>depan</span></span>'
+        : '<i class="fa-solid fa-camera"></i><span class="flip-copy"><b>Kamera</b><span>belakang</span></span>';
+      document.getElementById("mirror").innerHTML = state.mirror
+        ? '<i class="fa-solid fa-arrows-left-right"></i><span class="flip-copy"><b>Cermin</b><span>hidup</span></span>'
+        : '<i class="fa-solid fa-arrows-left-right"></i><span class="flip-copy"><b>Cermin</b><span>mati</span></span>';
+      const review = state.phase === "review";
+      document.getElementById("rame-hint").hidden = state.mode !== "rame" || review;
+      document.getElementById("shutter").hidden = review;
+      document.getElementById("next-shot").hidden = !review;
+      document.getElementById("retake").hidden = !review;
+      document.getElementById("toggles").hidden = review;
+      document.getElementById("ar-looks").hidden = review;
+      if (review) {
+        stopArLoop();
+        document.getElementById("next-shot").innerHTML = state.shots.length >= need
+          ? '<i class="fa-solid fa-wand-magic-sparkles"></i>Lanjut edit'
+          : '<i class="fa-solid fa-arrow-right"></i>Lanjut';
+      }
+      mountLiveCamera();
+    }
+
+    function paintResult() {
+      const sheet = document.getElementById("sheet");
+      const kind = state.mode === "ldr" ? "ldr" : state.mode;
+      const png = isPngFrame(state.frame);
+      const v14 = isV14Frame(state.frame);
+      const soft = isSoftFrame(state.frame);
+      const plain = isPlainFrame(state.frame);
+      const layout = v14 ? "sendiri" : kind;
+      sheet.className = "result-sheet " + layout
+        + (png || v14 ? " has-frame" : "")
+        + (v14 ? " v14" : "")
+        + (soft ? " soft soft-" + state.frame : "");
+      sheet.style.background = plain ? state.color : "";
+      sheet.style.boxShadow = state.frame === "garis" ? "inset 0 0 0 2px #2c2825" : "";
+      if (!state.seeded) {
+        state.placed = [];
+        state.history = [];
+        state.seeded = true;
+        state.selectedSticker = null;
+      }
+      const holes = document.getElementById("holes");
+      const pic = document.getElementById("frame-img");
+      const order = slotOrder(kind);
+      const filled = (index) => {
+        if (kind === "ldr" || state.mode === "ldr") {
+          const shot = mergedLdrShot(index);
+          return shot ? sceneHTML(shot, false, true) : "";
+        }
+        const slot = order.indexOf(index);
+        return slot >= 0 && state.shots[slot] ? sceneHTML(state.shots[slot], false, true) : "";
+      };
+      if (png || v14) {
+        holes.className = "cut";
+        holes.innerHTML = holesForFrame(kind).map((box, index) => `
+          <div class="hole" style="left:${box[0]}%;top:${box[1]}%;width:${box[2]}%;height:${box[3]}%">${filled(index)}</div>
+        `).join("");
+        pic.hidden = false;
+        pic.src = v14 ? v14Src(state.frame) : frameSrc(state.frame);
+      } else {
+        const count = holeCount(kind);
+        holes.className = "plain " + kind + " takes-" + state.takes;
+        holes.innerHTML = Array.from({ length: count }, (_, index) => `<div class="cell">${filled(index)}</div>`).join("")
+          + decoHTML(state.frame);
+        pic.hidden = true;
+        pic.removeAttribute("src");
+      }
+      paintStickers();
+      syncDateUi();
+      syncFilterAmountUi();
+      applyPhotoFilters(document.getElementById("sheet"));
+      document.getElementById("result-title").textContent = "Edit foto";
+      document.getElementById("save").innerHTML = state.mode === "ldr" && state.role === "host" && state.partnerShots.length < shotsNeeded("partner")
+        ? '<i class="fa-solid fa-link"></i>Lanjut kirim tautan'
+        : '<i class="fa-solid fa-download"></i>Simpan foto';
+      document.getElementById("edit-color").hidden = !plain;
+      document.getElementById("edit-bg").value = state.color;
+    }
+
+    function artFor(id) {
+      if (id === "polos") return plainArt(state.color, false);
+      if (id === "garis") return plainArt(state.color, true);
+      if (id === "__png-hint") {
+        return `<svg viewBox="0 0 120 168"><rect width="120" height="168" rx="10" fill="#d7dee8"/><text x="60" y="88" text-anchor="middle" font-size="11" fill="#1b365d" font-family="Nunito,sans-serif">4 take</text></svg>`;
+      }
+      if (isSoftFrame(id)) return softArt(id);
+      if (isV14Frame(id)) return `<img src="${v14Src(id)}" alt="">`;
+      return `<img src="${frameSrc(id)}" alt="">`;
+    }
+
+    function syncColorRow() {
+      document.getElementById("color-row").hidden = !isPlainFrame(state.frame);
+    }
+
+    function paintStickers() {
+      const layer = document.getElementById("sticker-layer");
+      layer.innerHTML = state.placed.map((item) => `
+        <button class="sticker${item.id === state.selectedSticker ? " on" : ""}" data-id="${item.id}" type="button" style="left:${item.x}%;top:${item.y}%;transform:rotate(${item.rot || 0}deg) scale(${item.scale || 1})">
+          <img src="/assets/stickers/${item.kind}.png" alt="">
+          <span class="knob" data-knob></span>
+          <span class="sticker-x" data-remove>×</span>
+        </button>
+      `).join("");
+    }
+
+    function copyPlaced() {
+      return state.placed.map((item) => ({ ...item }));
+    }
+
+    function remember() {
+      state.history.push({
+        filter: state.filter,
+        filterAmount: state.filterAmount,
+        showDate: state.showDate,
+        showCaption: state.showCaption,
+        color: state.color,
+        placed: copyPlaced(),
+        selectedSticker: state.selectedSticker
+      });
+      if (state.history.length > 40) state.history.shift();
+    }
+
+    function buildFrames() {
+      const root = document.getElementById("frame-list");
+      root.innerHTML = seriesList().map(([group, items]) => `
+        <div>
+          <div class="series-head"><h2>${group}</h2><span>${items.length} template</span></div>
+          <div class="row">
+            ${items.map(([id, label, note]) => `
+              <button class="tpl${id === state.frame ? " on" : ""}${id === "__png-hint" ? " dim" : ""}" data-frame="${id}" type="button" ${id === "__png-hint" ? "disabled" : ""}>
+                <span class="art">${artFor(id)}</span>
+                <b>${label}</b>
+                <small>${note}</small>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+      root.querySelectorAll(".tpl:not([disabled])").forEach((card) => {
+        card.addEventListener("click", () => {
+          state.frame = card.dataset.frame;
+          state.seeded = false;
+          root.querySelectorAll(".tpl").forEach((node) => node.classList.toggle("on", node === card));
+          syncColorRow();
+        });
+      });
+      syncColorRow();
+    }
+
+    function syncTakesUi() {
+      document.querySelectorAll("#take-row .pill").forEach((pill) => {
+        pill.classList.toggle("on", Number(pill.dataset.takes) === state.takes);
+      });
+    }
+
+    document.getElementById("take-row").addEventListener("click", (event) => {
+      const pill = event.target.closest("[data-takes]");
+      if (!pill) return;
+      state.takes = Number(pill.dataset.takes);
+      if (isPngFrame(state.frame) && !isV14Frame(state.frame) && state.takes !== 4) state.frame = "polos";
+      state.seeded = false;
+      syncTakesUi();
+      buildFrames();
+    });
+
+    function buildTray() {
+      const root = document.getElementById("tray");
+      root.innerHTML = stickers.map((kind) => `
+        <button type="button" data-add="${kind}" aria-label="${kind}"><img src="/assets/stickers/${kind}.png" alt=""></button>
+      `).join("");
+      root.querySelectorAll("[data-add]").forEach((button) => {
+        button.addEventListener("click", () => {
+          remember();
+          const id = state.stickerSeq++;
+          state.placed.push({ id, kind: button.dataset.add, x: 30 + (state.placed.length * 8) % 40, y: 40, scale: 1, rot: 0 });
+          state.selectedSticker = id;
+          paintStickers();
+        });
+      });
+    }
+
+    function buildFilters() {
+      const root = document.getElementById("filters");
+      root.innerHTML = filters.map((name) => {
+        const id = name.toLowerCase();
+        return `<button class="pill${id === state.filter ? " on" : ""}" data-filter="${id}" type="button">${name}</button>`;
+      }).join("");
+      root.querySelectorAll(".pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          if (pill.dataset.filter === state.filter) return;
+          remember();
+          state.filter = pill.dataset.filter;
+          if (state.filter !== "asli" && state.filterAmount < 1) state.filterAmount = 70;
+          root.querySelectorAll(".pill").forEach((node) => node.classList.toggle("on", node === pill));
+          syncFilterAmountUi();
+          paintResult();
+        });
+      });
+    }
+
+    function buildArLooks() {
+      const root = document.getElementById("ar-looks");
+      root.innerHTML = arLooks.map(([id, label, icon]) => `
+        <button class="pill${id === state.arLook ? " on" : ""}" data-ar="${id}" type="button">
+          <i class="fa-solid ${icon}"></i> ${label}
+        </button>
+      `).join("");
+      root.querySelectorAll("[data-ar]").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          state.arLook = pill.dataset.ar;
+          root.querySelectorAll("[data-ar]").forEach((node) => node.classList.toggle("on", node === pill));
+          if (state.arLook !== "off") ensureFaceLandmarker();
+          startArLoop();
+        });
+      });
+    }
+
+    document.body.addEventListener("click", (event) => {
+      const target = event.target.closest("[data-go]");
+      if (!target) return;
+      if (target.dataset.mode) {
+        state.mode = target.dataset.mode;
+        if (state.mode !== "ldr") {
+          state.ldr = null;
+          state.role = "host";
+          state.roomCode = "";
+        }
+      }
+      if (target.dataset.ldr) state.ldr = target.dataset.ldr;
+      if (target.dataset.go === "frame") {
+        state.shot = 1;
+        state.shots = [];
+        state.hostShots = state.role === "host" ? [] : state.hostShots;
+        state.partnerShots = state.role === "partner" ? [] : state.partnerShots;
+        state.phase = "ready";
+        state.seeded = false;
+        syncLdrProfileUi();
+      }
+      show(target.dataset.go);
+    });
+
+    document.getElementById("back-frame").addEventListener("click", () => {
+      show(state.mode === "ldr" ? "ldr" : "home");
+    });
+
+    document.getElementById("back-room").addEventListener("click", () => {
+      stopRoomWatch();
+      show(state.role === "partner" ? "home" : "frame");
+    });
+
+    document.getElementById("share-home").addEventListener("click", () => {
+      stopRoomWatch();
+      show("home");
+    });
+
+    async function ensureHostRoom(extra) {
+      if (!ldrConfigured()) throw new Error("Isi ui/config.js dulu (Supabase URL + anon key)");
+      if (state.roomCode) {
+        return PhotoYukLdr.updateRoom(state.roomCode, extra || {});
+      }
+      const room = await PhotoYukLdr.createRoom({
+        mode: state.ldr || "giliran",
+        frame: state.frame,
+        takes: state.takes,
+        color: state.color,
+        caption: document.getElementById("caption").value.trim(),
+        hostName: document.getElementById("nama").value.trim(),
+        hostCity: document.getElementById("kota").value.trim(),
+        hostShots: state.hostShots,
+        ...(extra || {})
+      });
+      setRoomCodeUi(room.code);
+      return room;
+    }
+
+    function startBooth() {
+      state.shot = 1;
+      state.shots = shotsForRole().slice();
+      state.phase = "ready";
+      paintCapture();
+      show("booth");
+    }
+
+    document.getElementById("use-frame").addEventListener("click", async () => {
+      syncLdrProfileUi();
+      if (state.mode !== "ldr") {
+        startBooth();
+        return;
+      }
+      if (!ldrConfigured()) {
+        alert("LDR butuh Supabase. Isi ui/config.js (lihat SETUP-LDR.md), lalu refresh.");
+        return;
+      }
+      const button = document.getElementById("use-frame");
+      const prev = button.innerHTML;
+      button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>Menyiapkan…';
+      try {
+        state.role = "host";
+        state.hostShots = [];
+        state.partnerShots = [];
+        state.shots = [];
+        await ensureHostRoom({ status: "host_shooting", host_shots: [] });
+        if (state.ldr === "live") {
+          state.linked = false;
+          document.getElementById("room-title").textContent = "Ajak satu orang";
+          document.getElementById("partner-profile").hidden = true;
+          document.getElementById("partner-city-wrap").hidden = true;
+          document.getElementById("room-status").textContent = "Salin tautan, tunggu teman join, lalu mulai.";
+          document.getElementById("room-action").innerHTML = '<i class="fa-solid fa-link"></i>Salin tautan';
+          stopRoomWatch();
+          roomUnsub = PhotoYukLdr.subscribeRoom(state.roomCode, (row) => {
+            if (!row) return;
+            if (row.partner_name != null) {
+              state.linked = true;
+              document.getElementById("room-status").textContent = (row.partner_name || "Teman") + " sudah masuk. Siap mulai.";
+              document.getElementById("room-action").innerHTML = '<i class="fa-solid fa-camera"></i>Mulai foto';
+            }
+          });
+          show("room");
+        } else {
+          startBooth();
+        }
+      } catch (err) {
+        console.error(err);
+        alert(err.message || "Gagal membuat ruangan LDR");
+      } finally {
+        button.innerHTML = prev;
+      }
+    });
+
+    document.getElementById("room-action").addEventListener("click", async () => {
+      const button = document.getElementById("room-action");
+      if (state.role === "partner") {
+        const name = document.getElementById("partner-nama").value.trim();
+        const city = document.getElementById("partner-kota").value.trim();
+        button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>Masuk…';
+        try {
+          await PhotoYukLdr.updateRoom(state.roomCode, {
+            partner_name: name,
+            partner_city: city,
+            status: "partner_shooting"
+          });
+          // Pastikan foto host sudah ke-load sebelum mulai
+          const fresh = await PhotoYukLdr.getRoom(state.roomCode);
+          applyRoomRow(fresh);
+          if (bothSidesReady()) {
+            openCombinedResult();
+            return;
+          }
+          startBooth();
+        } catch (err) {
+          alert(err.message || "Gagal join");
+          button.innerHTML = '<i class="fa-solid fa-camera"></i>Mulai foto';
+        }
+        return;
+      }
+      if (!state.linked && state.ldr === "live") {
+        try {
+          const url = PhotoYukLdr.shareUrl(state.roomCode);
+          await PhotoYukLdr.copyText(url);
+          document.getElementById("room-status").textContent = "Tautan tersalin. Menunggu teman…";
+        } catch (err) {
+          alert("Gagal menyalin tautan");
+        }
+        return;
+      }
+      startBooth();
+    });
+
+    document.getElementById("back-booth").addEventListener("click", () => {
+      stopArLoop();
+      stopCamera();
+      show(state.mode === "ldr" && state.ldr === "live" ? "room" : "frame");
+    });
+
+    document.getElementById("toggle-date").addEventListener("click", () => {
+      remember();
+      state.showDate = !state.showDate;
+      syncDateUi();
+    });
+
+    document.getElementById("toggle-caption").addEventListener("click", () => {
+      remember();
+      state.showCaption = !state.showCaption;
+      syncDateUi();
+    });
+
+    let amountBefore = state.filterAmount;
+    document.getElementById("filter-amount").addEventListener("pointerdown", () => {
+      amountBefore = state.filterAmount;
+    });
+    document.getElementById("filter-amount").addEventListener("input", (event) => {
+      state.filterAmount = Number(event.target.value);
+      event.target.style.setProperty("--pct", state.filterAmount + "%");
+      document.getElementById("filter-amount-val").textContent = state.filterAmount + "%";
+      applyPhotoFilters(document.getElementById("sheet"));
+    });
+    document.getElementById("filter-amount").addEventListener("change", () => {
+      if (amountBefore === state.filterAmount) return;
+      state.history.push({
+        filter: state.filter,
+        filterAmount: amountBefore,
+        showDate: state.showDate,
+        showCaption: state.showCaption,
+        color: state.color,
+        placed: copyPlaced(),
+        selectedSticker: state.selectedSticker
+      });
+      if (state.history.length > 40) state.history.shift();
+      amountBefore = state.filterAmount;
+    });
+
+    document.getElementById("flip").addEventListener("click", async () => {
+      state.facing = state.facing === "depan" ? "belakang" : "depan";
+      state.mirror = state.facing === "depan";
+      stopCamera();
+      paintCapture();
+    });
+
+    document.getElementById("mirror").addEventListener("click", () => {
+      state.mirror = !state.mirror;
+      paintCapture();
+    });
+
+    function setCounting(on) {
+      document.getElementById("booth").classList.toggle("counting", on);
+      document.getElementById("count-overlay").hidden = !on;
+    }
+
+    let timer = 0;
+    document.getElementById("shutter").addEventListener("click", () => {
+      if (document.getElementById("booth").classList.contains("counting")) return;
+      let n = COUNTDOWN_SEC;
+      const num = document.getElementById("count-num");
+      num.textContent = String(COUNTDOWN_SEC);
+      setCounting(true);
+      clearInterval(timer);
+      timer = setInterval(() => {
+        n -= 1;
+        if (n <= 0) {
+          clearInterval(timer);
+          // mirror sudah di-bake di grabShot; jangan flip CSS lagi
+          state.shots.push({ mirror: false, data: grabShot() });
+          setShotsForRole(state.shots.slice());
+          state.phase = "review";
+          state.shot = state.shots.length;
+          setCounting(false);
+          paintCapture();
+          return;
+        }
+        num.textContent = String(n);
+        num.classList.add("pop");
+        setTimeout(() => num.classList.remove("pop"), 200);
+      }, 1000);
+    });
+
+    async function finishLdrSide() {
+      setShotsForRole(state.shots.slice());
+      stopArLoop();
+      stopCamera();
+      if (!ldrConfigured() || !state.roomCode) {
+        paintResult();
+        show("result");
+        return;
+      }
+      const patch = state.role === "partner"
+        ? {
+            partner_shots: state.partnerShots,
+            status: bothSidesReady() ? "done" : "partner_shooting"
+          }
+        : {
+            host_shots: state.hostShots,
+            status: "waiting_partner"
+          };
+      await PhotoYukLdr.updateRoom(state.roomCode, patch);
+
+      // Ambil ulang supaya foto sisi lain ikut terisi tanpa refresh
+      try {
+        const fresh = await PhotoYukLdr.getRoom(state.roomCode);
+        applyRoomRow(fresh);
+      } catch (err) {
+        console.warn(err);
+      }
+
+      if (bothSidesReady()) {
+        openCombinedResult();
+        return;
+      }
+
+      if (state.role === "host") {
+        setRoomCodeUi(state.roomCode);
+        document.getElementById("share-status").textContent = "Bagianmu sudah tersimpan. Kirim tautan ke teman.";
+        const wait = document.getElementById("share-wait");
+        if (wait) wait.textContent = "Menunggu teman selesai foto… hasil akan muncul otomatis.";
+        show("share");
+        watchLdrRoom();
+        return;
+      }
+
+      // Partner selesai dulu / host belum lengkap: tunggu gabungan
+      document.getElementById("share-status").textContent = "Foto kamu tersimpan. Menunggu bagian teman…";
+      const wait = document.getElementById("share-wait");
+      if (wait) wait.textContent = "Hasil gabungan akan muncul otomatis tanpa refresh.";
+      document.getElementById("share-code").textContent = state.roomCode || "······";
+      document.getElementById("share-link").textContent = PhotoYukLdr.shareUrl(state.roomCode);
+      show("share");
+      watchLdrRoom();
+    }
+
+    document.getElementById("next-shot").addEventListener("click", async () => {
+      if (state.shots.length >= shotsNeeded()) {
+        if (state.mode === "ldr") {
+          const btn = document.getElementById("next-shot");
+          const prev = btn.innerHTML;
+          btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>Mengunggah…';
+          try {
+            await finishLdrSide();
+          } catch (err) {
+            console.error(err);
+            alert(err.message || "Gagal unggah LDR");
+          } finally {
+            btn.innerHTML = prev;
+          }
+          return;
+        }
+        stopArLoop();
+        stopCamera();
+        paintResult();
+        show("result");
+        return;
+      }
+      state.phase = "ready";
+      state.shot = state.shots.length + 1;
+      paintCapture();
+    });
+
+    document.getElementById("retake").addEventListener("click", () => {
+      state.shots.pop();
+      setShotsForRole(state.shots.slice());
+      state.phase = "ready";
+      state.shot = state.shots.length + 1;
+      paintCapture();
+    });
+
+    document.getElementById("undo").addEventListener("click", () => {
+      const prev = state.history.pop();
+      if (!prev) return;
+      state.filter = prev.filter;
+      state.filterAmount = prev.filterAmount != null ? prev.filterAmount : state.filterAmount;
+      state.showDate = prev.showDate != null ? prev.showDate : state.showDate;
+      state.showCaption = prev.showCaption != null ? prev.showCaption : state.showCaption;
+      state.color = prev.color || state.color;
+      state.placed = prev.placed;
+      state.selectedSticker = prev.selectedSticker;
+      document.getElementById("bg-color").value = state.color;
+      document.getElementById("edit-bg").value = state.color;
+      document.querySelectorAll("#filters .pill").forEach((node) => node.classList.toggle("on", node.dataset.filter === state.filter));
+      buildFrames();
+      paintResult();
+    });
+
+    let colorBefore = state.color;
+    function applyColor(value) {
+      state.color = value;
+      document.getElementById("bg-color").value = value;
+      document.getElementById("edit-bg").value = value;
+      buildFrames();
+      if (document.getElementById("result").classList.contains("on")) paintResult();
+    }
+    document.getElementById("bg-color").addEventListener("input", (event) => {
+      applyColor(event.target.value);
+    });
+    document.getElementById("edit-bg").addEventListener("pointerdown", () => {
+      colorBefore = state.color;
+    });
+    document.getElementById("edit-bg").addEventListener("focus", () => {
+      colorBefore = state.color;
+    });
+    document.getElementById("edit-bg").addEventListener("input", (event) => {
+      applyColor(event.target.value);
+    });
+    document.getElementById("edit-bg").addEventListener("change", () => {
+      if (colorBefore === state.color) return;
+      state.history.push({ filter: state.filter, color: colorBefore, placed: copyPlaced(), selectedSticker: state.selectedSticker });
+      if (state.history.length > 40) state.history.shift();
+      colorBefore = state.color;
+    });
+
+    const layer = document.getElementById("sticker-layer");
+    let drag = null;
+
+    function stickerCenter(node) {
+      const stage = document.getElementById("stage").getBoundingClientRect();
+      return {
+        x: stage.left + node.offsetLeft + node.offsetWidth / 2,
+        y: stage.top + node.offsetTop + node.offsetHeight / 2
+      };
+    }
+
+    layer.addEventListener("pointerdown", (event) => {
+      const button = event.target.closest(".sticker");
+      if (!button) {
+        if (state.selectedSticker != null) {
+          state.selectedSticker = null;
+          layer.querySelectorAll(".sticker").forEach((node) => node.classList.remove("on", "dragging"));
+        }
+        return;
+      }
+      const id = Number(button.dataset.id);
+      const item = state.placed.find((entry) => entry.id === id);
+      if (event.target.closest("[data-remove]")) {
+        remember();
+        state.placed = state.placed.filter((entry) => entry.id !== id);
+        state.selectedSticker = null;
+        paintStickers();
+        return;
+      }
+      state.selectedSticker = id;
+      layer.querySelectorAll(".sticker").forEach((node) => {
+        const active = Number(node.dataset.id) === id;
+        node.classList.toggle("on", active);
+        node.classList.toggle("dragging", active);
+      });
+      const before = copyPlaced();
+      if (event.target.closest("[data-knob]")) {
+        const center = stickerCenter(button);
+        const dist = Math.hypot(event.clientX - center.x, event.clientY - center.y);
+        drag = { id, mode: "knob", before, per: Math.max(8, dist / (item.scale || 1)), rot: item.rot || 0, scale: item.scale || 1 };
+      } else {
+        drag = { id, mode: "move", before, dx: event.clientX - button.offsetLeft, dy: event.clientY - button.offsetTop, x: item.x, y: item.y };
+      }
+      button.setPointerCapture(event.pointerId);
+    });
+    layer.addEventListener("pointermove", (event) => {
+      if (!drag) return;
+      const item = state.placed.find((entry) => entry.id === drag.id);
+      const node = layer.querySelector(`[data-id="${drag.id}"]`);
+      if (drag.mode === "knob") {
+        const center = stickerCenter(node);
+        const dx = event.clientX - center.x;
+        const dy = event.clientY - center.y;
+        item.rot = Math.atan2(dy, dx) * 180 / Math.PI;
+        item.scale = Math.min(2.4, Math.max(0.4, Math.hypot(dx, dy) / drag.per));
+        node.style.transform = `rotate(${item.rot}deg) scale(${item.scale})`;
+        return;
+      }
+      const rect = document.getElementById("stage").getBoundingClientRect();
+      item.x = Math.min(86, Math.max(0, ((event.clientX - drag.dx) / rect.width) * 100));
+      item.y = Math.min(86, Math.max(0, ((event.clientY - drag.dy) / rect.height) * 100));
+      node.style.left = item.x + "%";
+      node.style.top = item.y + "%";
+    });
+    layer.addEventListener("pointerup", () => {
+      if (!drag) return;
+      const item = state.placed.find((entry) => entry.id === drag.id);
+      const node = layer.querySelector(`[data-id="${drag.id}"]`);
+      const moved = drag.mode === "move" ? item.x !== drag.x || item.y !== drag.y : item.rot !== drag.rot || item.scale !== drag.scale;
+      if (moved) state.history.push({ filter: state.filter, color: state.color, placed: drag.before, selectedSticker: state.selectedSticker });
+      if (state.history.length > 40) state.history.shift();
+      if (node) node.classList.remove("dragging");
+      drag = null;
+    });
+    layer.addEventListener("pointercancel", () => {
+      if (!drag) return;
+      const node = layer.querySelector(`[data-id="${drag.id}"]`);
+      if (node) node.classList.remove("dragging");
+      drag = null;
+    });
+
+    function waitForImages(root) {
+      const images = [...root.querySelectorAll("img")].filter((img) => !img.hidden && img.src);
+      return Promise.all(images.map((img) => {
+        if (img.complete && img.naturalWidth) return Promise.resolve();
+        return new Promise((resolve) => {
+          img.onload = () => resolve();
+          img.onerror = () => resolve();
+        });
+      }));
+    }
+
+    function sheetExportBackground(sheet) {
+      const bg = getComputedStyle(sheet).backgroundColor;
+      if (!bg || bg === "transparent" || bg === "rgba(0, 0, 0, 0)") return "#eaf8fb";
+      return bg;
+    }
+
+    function loadExportImage(src) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.decoding = "async";
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      const radius = Math.max(0, Math.min(r, w / 2, h / 2));
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function drawCoverImage(ctx, img, x, y, w, h, mirror) {
+      if (!img) {
+        ctx.fillStyle = "#c9d3df";
+        ctx.fillRect(x, y, w, h);
+        return;
+      }
+      const ir = img.width / img.height;
+      const rr = w / h;
+      let dw;
+      let dh;
+      if (ir > rr) {
+        dh = h;
+        dw = h * ir;
+      } else {
+        dw = w;
+        dh = w / ir;
+      }
+      const dx = x + (w - dw) / 2;
+      const dy = y + (h - dh) / 2;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+      if (mirror) {
+        ctx.translate(x + w, y);
+        ctx.scale(-1, 1);
+        ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      } else {
+        ctx.drawImage(img, dx, dy, dw, dh);
+      }
+      ctx.restore();
+    }
+
+    // Foto hasil jepretan sudah di-crop ke rasio lubang — isi penuh tanpa crop kedua
+    function drawFillImage(ctx, img, x, y, w, h) {
+      if (!img) {
+        ctx.fillStyle = "#c9d3df";
+        ctx.fillRect(x, y, w, h);
+        return;
+      }
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+      ctx.drawImage(img, x, y, w, h);
+      ctx.restore();
+    }
+
+    function filterNeedsBake() {
+      return !!(state.filter && state.filter !== "asli" && state.filterAmount > 0);
+    }
+
+    /** Terapkan filter ke bitmap (canvas 2d). Dipakai unduh — html2canvas tidak menangkap CSS filter. */
+    async function renderFilteredBitmap(source) {
+      const img = typeof source === "string" ? await loadExportImage(source) : source;
+      if (!img) return null;
+      const w = img.naturalWidth || img.width;
+      const h = img.naturalHeight || img.height;
+      if (!w || !h) return img;
+
+      const css = filterCss(state.filter, state.filterAmount);
+      if (!css || css === "none") {
+        if (img.tagName === "CANVAS") return img;
+        const plain = document.createElement("canvas");
+        plain.width = w;
+        plain.height = h;
+        plain.getContext("2d").drawImage(img, 0, 0, w, h);
+        return plain;
+      }
+
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.filter = css;
+      ctx.drawImage(img, 0, 0, w, h);
+      ctx.filter = "none";
+
+      // Fallback jika browser mengabaikan ctx.filter
+      try {
+        const probe = ctx.getImageData(Math.min(2, w - 1), Math.min(2, h - 1), 1, 1).data;
+        const raw = document.createElement("canvas");
+        raw.width = w;
+        raw.height = h;
+        const rctx = raw.getContext("2d");
+        rctx.drawImage(img, 0, 0, w, h);
+        const origin = rctx.getImageData(Math.min(2, w - 1), Math.min(2, h - 1), 1, 1).data;
+        const changed = probe[0] !== origin[0] || probe[1] !== origin[1] || probe[2] !== origin[2];
+        if (!changed) {
+          applyFilterPixels(rctx, w, h, state.filter, state.filterAmount);
+          return raw;
+        }
+      } catch (err) {
+        /* ignore probe errors (tainted) — pakai hasil filter canvas */
+      }
+      return c;
+    }
+
+    function applyFilterPixels(ctx, w, h, name, amount) {
+      const t = Math.min(100, Math.max(0, amount)) / 100;
+      if (!name || name === "asli" || t <= 0) return;
+      const data = ctx.getImageData(0, 0, w, h);
+      const d = data.data;
+      for (let i = 0; i < d.length; i += 4) {
+        let r = d[i];
+        let g = d[i + 1];
+        let b = d[i + 2];
+        if (name === "mono") {
+          const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+          r = mix(r, gray, t);
+          g = mix(g, gray, t);
+          b = mix(b, gray, t);
+          const c = mix(1, 1.05, t);
+          r = Math.min(255, (r - 128) * c + 128);
+          g = Math.min(255, (g - 128) * c + 128);
+          b = Math.min(255, (b - 128) * c + 128);
+        } else if (name === "hangat") {
+          const sep = 0.45 * t;
+          const sr = Math.min(255, r * 0.393 + g * 0.769 + b * 0.189);
+          const sg = Math.min(255, r * 0.349 + g * 0.686 + b * 0.168);
+          const sb = Math.min(255, r * 0.272 + g * 0.534 + b * 0.131);
+          r = mix(r, sr, sep);
+          g = mix(g, sg, sep);
+          b = mix(b, sb, sep);
+          const sat = mix(1, 1.15, t);
+          const avg = (r + g + b) / 3;
+          r = avg + (r - avg) * sat;
+          g = avg + (g - avg) * sat;
+          b = avg + (b - avg) * sat;
+        } else if (name === "dingin") {
+          const sat = mix(1, 0.75, t);
+          const avg = (r + g + b) / 3;
+          r = avg + (r - avg) * sat;
+          g = avg + (g - avg) * sat;
+          b = avg + (b - avg) * sat;
+          const angle = (18 * t * Math.PI) / 180;
+          const cos = Math.cos(angle);
+          const sin = Math.sin(angle);
+          const nr = r * cos - b * sin;
+          const nb = r * sin + b * cos;
+          r = nr;
+          b = nb;
+        } else if (name === "lembut") {
+          const contrast = mix(1, 0.92, t);
+          const sat = mix(1, 0.75, t);
+          const bright = mix(1, 1.08, t);
+          r = (r - 128) * contrast + 128;
+          g = (g - 128) * contrast + 128;
+          b = (b - 128) * contrast + 128;
+          const avg = (r + g + b) / 3;
+          r = (avg + (r - avg) * sat) * bright;
+          g = (avg + (g - avg) * sat) * bright;
+          b = (avg + (b - avg) * sat) * bright;
+        } else if (name === "film") {
+          const contrast = mix(1, 1.12, t);
+          const sat = mix(1, 0.65, t);
+          const sep = 0.2 * t;
+          r = (r - 128) * contrast + 128;
+          g = (g - 128) * contrast + 128;
+          b = (b - 128) * contrast + 128;
+          const avg = (r + g + b) / 3;
+          r = avg + (r - avg) * sat;
+          g = avg + (g - avg) * sat;
+          b = avg + (b - avg) * sat;
+          const sr = Math.min(255, r * 0.393 + g * 0.769 + b * 0.189);
+          const sg = Math.min(255, r * 0.349 + g * 0.686 + b * 0.168);
+          const sb = Math.min(255, r * 0.272 + g * 0.534 + b * 0.131);
+          r = mix(r, sr, sep);
+          g = mix(g, sg, sep);
+          b = mix(b, sb, sep);
+        } else if (name === "retro" || name === "klasik" || name === "vintage") {
+          const sep = name === "retro" ? 0.35 * t : name === "vintage" ? 0.4 * t : 0.22 * t;
+          const contrast = name === "retro" ? mix(1, 1.12, t) : name === "vintage" ? mix(1, 0.9, t) : mix(1, 1.06, t);
+          const sat = name === "retro" ? mix(1, 1.25, t) : name === "vintage" ? mix(1, 0.8, t) : mix(1, 0.9, t);
+          const bright = name === "vintage" ? mix(1, 1.06, t) : name === "klasik" ? mix(1, 1.03, t) : 1;
+          r = (r - 128) * contrast + 128;
+          g = (g - 128) * contrast + 128;
+          b = (b - 128) * contrast + 128;
+          const sr = Math.min(255, r * 0.393 + g * 0.769 + b * 0.189);
+          const sg = Math.min(255, r * 0.349 + g * 0.686 + b * 0.168);
+          const sb = Math.min(255, r * 0.272 + g * 0.534 + b * 0.131);
+          r = mix(r, sr, sep) * bright;
+          g = mix(g, sg, sep) * bright;
+          b = mix(b, sb, sep) * bright;
+          const avg = (r + g + b) / 3;
+          r = avg + (r - avg) * sat;
+          g = avg + (g - avg) * sat;
+          b = avg + (b - avg) * sat;
+          if (name === "retro") {
+            const angle = (-12 * t * Math.PI) / 180;
+            const cos = Math.cos(angle);
+            const sin = Math.sin(angle);
+            const nr = r * cos - b * sin;
+            const nb = r * sin + b * cos;
+            r = nr;
+            b = nb;
+          }
+        } else if (name === "fade") {
+          const contrast = mix(1, 0.84, t);
+          const bright = mix(1, 1.12, t);
+          const sat = mix(1, 0.7, t);
+          r = ((r - 128) * contrast + 128) * bright;
+          g = ((g - 128) * contrast + 128) * bright;
+          b = ((b - 128) * contrast + 128) * bright;
+          const avg = (r + g + b) / 3;
+          r = avg + (r - avg) * sat;
+          g = avg + (g - avg) * sat;
+          b = avg + (b - avg) * sat;
+        } else if (name === "noir") {
+          const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+          const contrast = mix(1, 1.28, t);
+          const bright = mix(1, 0.94, t);
+          const v = ((gray - 128) * contrast + 128) * bright;
+          r = mix(r, v, t);
+          g = mix(g, v, t);
+          b = mix(b, v, t);
+        } else if (name === "pop") {
+          const sat = mix(1, 1.65, t);
+          const contrast = mix(1, 1.15, t);
+          const bright = mix(1, 1.04, t);
+          r = (r - 128) * contrast + 128;
+          g = (g - 128) * contrast + 128;
+          b = (b - 128) * contrast + 128;
+          const avg = (r + g + b) / 3;
+          r = (avg + (r - avg) * sat) * bright;
+          g = (avg + (g - avg) * sat) * bright;
+          b = (avg + (b - avg) * sat) * bright;
+        }
+        d[i] = Math.max(0, Math.min(255, r));
+        d[i + 1] = Math.max(0, Math.min(255, g));
+        d[i + 2] = Math.max(0, Math.min(255, b));
+      }
+      ctx.putImageData(data, 0, 0);
+    }
+
+    async function filteredShotImage(shot) {
+      return renderFilteredBitmap(shot.data);
+    }
+
+    async function bakeFiltersIntoSheet(sheet) {
+      if (!filterNeedsBake()) return () => {};
+      const pics = [...sheet.querySelectorAll(".shot-pic")];
+      const backup = pics.map((pic) => ({
+        src: pic.getAttribute("src"),
+        filter: pic.style.filter || ""
+      }));
+      await Promise.all(pics.map(async (pic) => {
+        const baked = await renderFilteredBitmap(pic.getAttribute("src"));
+        if (!baked) return;
+        pic.src = baked.toDataURL("image/jpeg", 0.92);
+        pic.style.filter = "none";
+      }));
+      await waitForImages(sheet);
+      return () => {
+        pics.forEach((pic, i) => {
+          if (!backup[i]) return;
+          pic.src = backup[i].src;
+          pic.style.filter = backup[i].filter;
+        });
+      };
+    }
+
+    function softExportTheme(id) {
+      const themes = {
+        "strip-putih": {
+          sheetBg: "#eaf8fb",
+          sheetBorder: "#1b365d",
+          stageBg: "#f7f4ef",
+          stageBorder: "#2a2a2a",
+          pad: [20, 24, 48, 24],
+          gap: 12,
+          cellRadius: 2,
+          cellBorder: "#2a2a2a",
+          sprocket: false
+        },
+        "film-yuk": {
+          sheetBg: "#eaf8fb",
+          sheetBorder: "#1b365d",
+          stageBg: "#1c1c1c",
+          stageBorder: "#1c1c1c",
+          pad: [20, 40, 20, 40],
+          gap: 14,
+          cellRadius: 1,
+          cellBorder: "#9aa0a6",
+          sprocket: true
+        },
+        "film-kertas": {
+          sheetBg: "#eaf8fb",
+          sheetBorder: "#1b365d",
+          stageBg: "#f4f1ea",
+          stageBorder: "#222222",
+          pad: [24, 36, 28, 36],
+          gap: 12,
+          cellRadius: 0,
+          cellBorder: "#111111",
+          sprocket: false,
+          spine: "PHOTO YUK  ·  MEMORY  ·  PY-26"
+        },
+        "scrap-abu": {
+          sheetBg: "#eaf8fb",
+          sheetBorder: "#1b365d",
+          stageBg: "#e6e2da",
+          stageBorder: "#1b365d",
+          pad: [28, 24, 36, 24],
+          gap: 14,
+          cellRadius: 4,
+          cellBorder: "#ffffff",
+          cellBorderWidth: 6,
+          sprocket: false
+        },
+        "polaroid-gelap": {
+          sheetBg: "#152238",
+          sheetBorder: "#0d1726",
+          stageBg: "#152238",
+          stageBorder: "#152238",
+          pad: [20, 18, 24, 18],
+          gap: 22,
+          cellRadius: 2,
+          cellBorder: "#eef3f8",
+          cellBorderWidth: 10,
+          cellBorderBottom: 28,
+          sprocket: false
+        },
+        "komik-titik": {
+          sheetBg: "#eaf8fb",
+          sheetBorder: "#1b365d",
+          stageBg: "#f3f3f0",
+          stageBorder: "#111111",
+          pad: [24, 22, 32, 22],
+          gap: 14,
+          cellRadius: 2,
+          cellBorder: "#ffffff",
+          cellBorderWidth: 8,
+          cellBorderBottom: 22,
+          sprocket: false,
+          halftone: true
+        },
+        "zine-pop": {
+          sheetBg: "#eaf8fb",
+          sheetBorder: "#1b365d",
+          stageBg: "#f7d6de",
+          stageBorder: "#1b365d",
+          pad: [24, 24, 24, 24],
+          gap: 14,
+          cellRadius: 6,
+          cellBorder: "#1b365d",
+          cellBorderWidth: 4,
+          sprocket: false
+        },
+        "laut-biru": {
+          sheetBg: "#eaf8fb",
+          sheetBorder: "#1b365d",
+          stageBg: "#5fa8d3",
+          stageBorder: "#1b365d",
+          pad: [24, 24, 24, 24],
+          gap: 14,
+          cellRadius: 10,
+          cellBorder: "#eaf8fb",
+          cellBorderWidth: 6,
+          sprocket: false,
+          ocean: true
+        }
+      };
+      return themes[id] || themes["strip-putih"];
+    }
+
+    function softCellLayout(kind, takes, cellW, cellH, gap, pad) {
+      const [pt, pr, pb, pl] = pad;
+      const cells = [];
+      if (kind === "rame") {
+        const cols = takes === 1 ? 1 : 2;
+        const rows = Math.ceil(takes / cols);
+        const gridW = cols * cellW + (cols - 1) * gap;
+        const gridH = rows * cellH + (rows - 1) * gap;
+        for (let i = 0; i < takes; i++) {
+          const col = i % cols;
+          const row = Math.floor(i / cols);
+          let x = pl + col * (cellW + gap);
+          let w = cellW;
+          if (takes === 3 && i === 2) {
+            w = Math.round(cellW * 0.85);
+            x = pl + (gridW - w) / 2;
+          }
+          cells.push({ x, y: pt + row * (cellH + gap), w, h: cellH });
+        }
+        return {
+          stageW: gridW + pl + pr,
+          stageH: gridH + pt + pb,
+          cells
+        };
+      }
+      if (kind === "ldr") {
+        const cols = 2;
+        const rows = Math.max(1, Math.ceil(takes / cols));
+        const gridW = cols * cellW + gap;
+        const gridH = rows * cellH + (rows - 1) * gap;
+        for (let i = 0; i < takes; i++) {
+          const col = i % cols;
+          const row = Math.floor(i / cols);
+          cells.push({
+            x: pl + col * (cellW + gap),
+            y: pt + row * (cellH + gap),
+            w: cellW,
+            h: cellH
+          });
+        }
+        return { stageW: gridW + pl + pr, stageH: gridH + pt + pb, cells };
+      }
+      const gridH = takes * cellH + (takes - 1) * gap;
+      for (let i = 0; i < takes; i++) {
+        cells.push({ x: pl, y: pt + i * (cellH + gap), w: cellW, h: cellH });
+      }
+      return { stageW: cellW + pl + pr, stageH: gridH + pt + pb, cells };
+    }
+
+    function paintSoftStageChrome(ctx, theme, x, y, w, h) {
+      const radius = theme.sprocket ? 8 : 16;
+      roundRectPath(ctx, x, y, w, h, radius);
+      if (theme.ocean) {
+        const g = ctx.createLinearGradient(x, y, x + w, y + h);
+        g.addColorStop(0, "#d7eef8");
+        g.addColorStop(0.55, "#5fa8d3");
+        g.addColorStop(1, "#1b365d");
+        ctx.fillStyle = g;
+        ctx.fill();
+      } else if (theme.halftone) {
+        ctx.fillStyle = theme.stageBg;
+        ctx.fill();
+        ctx.save();
+        roundRectPath(ctx, x, y, w, h, radius);
+        ctx.clip();
+        ctx.fillStyle = "#222222";
+        for (let py = y; py < y + h; py += 8) {
+          for (let px = x; px < x + w; px += 8) {
+            ctx.beginPath();
+            ctx.arc(px + 1.2, py + 1.2, 1.1, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      } else {
+        ctx.fillStyle = theme.stageBg;
+        ctx.fill();
+      }
+      roundRectPath(ctx, x, y, w, h, radius);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = theme.stageBorder;
+      ctx.stroke();
+
+      if (theme.sprocket) {
+        ctx.fillStyle = "#efe6d6";
+        const holeH = 14;
+        const holeW = 16;
+        const start = y + 18;
+        const end = y + h - 18;
+        for (let yy = start; yy + holeH < end; yy += 26) {
+          roundRectPath(ctx, x + 10, yy, holeW, holeH, 2);
+          ctx.fill();
+          roundRectPath(ctx, x + w - 10 - holeW, yy, holeW, holeH, 2);
+          ctx.fill();
+        }
+      }
+
+      if (theme.spine) {
+        ctx.save();
+        ctx.fillStyle = "#444444";
+        ctx.font = "700 14px Nunito, sans-serif";
+        ctx.textAlign = "center";
+        ctx.translate(x + 18, y + h / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText(theme.spine, 0, 0);
+        ctx.restore();
+      }
+    }
+
+    async function composeSoftResultCanvas() {
+      const kind = state.mode === "ldr" ? "ldr" : state.mode;
+      const theme = softExportTheme(state.frame);
+      theme.id = state.frame;
+      if (isPlainFrame(state.frame)) {
+        theme.stageBg = state.color || theme.stageBg;
+        theme.sheetBg = "#eaf8fb";
+      }
+
+      // Resolusi unduh tinggi (bukan ukuran preview di layar)
+      let cellW;
+      let cellH;
+      if (kind === "rame") {
+        cellW = 960;
+        cellH = 640;
+      } else if (kind === "ldr") {
+        cellW = 800;
+        cellH = 800;
+      } else {
+        cellW = 800;
+        cellH = 1000;
+      }
+
+      const layout = softCellLayout(kind, state.takes, cellW, cellH, theme.gap, theme.pad);
+      const sheetPad = 48;
+      const border = 8;
+      const dateText = overlayLineText();
+      const dateH = dateText ? 72 : 0;
+      const width = Math.ceil(layout.stageW + sheetPad * 2);
+      const height = Math.ceil(layout.stageH + sheetPad * 2 + (dateH ? dateH + 24 : 0));
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+
+      roundRectPath(ctx, 0, 0, width, height, 28);
+      ctx.fillStyle = theme.sheetBg;
+      ctx.fill();
+      ctx.lineWidth = border;
+      ctx.strokeStyle = theme.sheetBorder;
+      ctx.stroke();
+
+      const stageX = sheetPad;
+      const stageY = sheetPad;
+      paintSoftStageChrome(ctx, theme, stageX, stageY, layout.stageW, layout.stageH);
+
+      const order = slotOrder(kind);
+      const shotImages = await Promise.all(
+        (kind === "ldr"
+          ? layout.cells.map((_, index) => mergedLdrShot(index))
+          : state.shots
+        ).map((shot) => (shot ? filteredShotImage(shot) : Promise.resolve(null)))
+      );
+      const borderW = theme.cellBorderWidth || 2;
+      const borderBottom = theme.cellBorderBottom || borderW;
+
+      layout.cells.forEach((cell, index) => {
+        const slot = order.indexOf(index);
+        const x = stageX + cell.x;
+        const y = stageY + cell.y;
+        roundRectPath(ctx, x, y, cell.w, cell.h, theme.cellRadius);
+        ctx.fillStyle = "#d7dee8";
+        ctx.fill();
+
+        const img = kind === "ldr"
+          ? shotImages[index]
+          : (slot >= 0 ? shotImages[slot] : null);
+        if (img) {
+          const innerX = x + borderW;
+          const innerY = y + borderW;
+          const innerW = cell.w - borderW * 2;
+          const innerH = cell.h - borderW - borderBottom;
+          // Cover (bukan stretch) biar tajam & proporsi wajah tetap
+          drawCoverImage(ctx, img, innerX, innerY, innerW, Math.max(8, innerH), false);
+        }
+
+        roundRectPath(ctx, x, y, cell.w, cell.h, theme.cellRadius);
+        ctx.lineWidth = borderW;
+        ctx.strokeStyle = theme.cellBorder;
+        ctx.stroke();
+        if (borderBottom > borderW) {
+          ctx.fillStyle = theme.cellBorder;
+          ctx.fillRect(x, y + cell.h - borderBottom, cell.w, borderBottom);
+        }
+      });
+
+      const stickerBase = layout.stageW * 0.125;
+      for (const item of state.placed) {
+        const img = await loadExportImage("/assets/stickers/" + item.kind + ".png");
+        if (!img) continue;
+        const size = stickerBase * (item.scale || 1);
+        const left = stageX + (item.x / 100) * layout.stageW;
+        const top = stageY + (item.y / 100) * layout.stageH;
+        ctx.save();
+        ctx.translate(left + size / 2, top + size / 2);
+        ctx.rotate(((item.rot || 0) * Math.PI) / 180);
+        ctx.drawImage(img, -size / 2, -size / 2, size, size);
+        ctx.restore();
+      }
+
+      if (dateText) {
+        const dy = stageY + layout.stageH + 24;
+        roundRectPath(ctx, sheetPad, dy, layout.stageW, dateH, 20);
+        ctx.fillStyle = theme.sheetBg === "#152238" ? "#1b365d" : "#eaf8fb";
+        if (theme.sheetBg === "#152238") ctx.fillStyle = "#1a2d4a";
+        ctx.fill();
+        ctx.fillStyle = theme.sheetBg === "#152238" ? "#a0e0ef" : "#1b365d";
+        if (state.frame === "film-yuk") ctx.fillStyle = "#60c1e5";
+        ctx.font = "800 36px Nunito, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(dateText, sheetPad + layout.stageW / 2, dy + dateH / 2, layout.stageW - 24);
+      }
+
+      return canvas;
+    }
+
+    async function composeCutFrameCanvas() {
+      const kind = state.mode === "ldr" ? "ldr" : state.mode;
+      const src = isV14Frame(state.frame) ? v14Src(state.frame) : frameSrc(state.frame);
+      const frameImg = await loadExportImage(src);
+      if (!frameImg) return composeDomResultCanvas();
+
+      const W = frameImg.naturalWidth || frameImg.width;
+      const H = frameImg.naturalHeight || frameImg.height;
+      if (!W || !H) return composeDomResultCanvas();
+
+      const dateText = overlayLineText();
+      const dateH = dateText ? Math.round(H * 0.06) : 0;
+      const gap = dateH ? Math.round(H * 0.02) : 0;
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H + (dateH ? dateH + gap : 0);
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.fillStyle = "#eaf8fb";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const boxes = holesForFrame(isV14Frame(state.frame) ? "sendiri" : kind);
+      const order = slotOrder(kind);
+      const shotList = kind === "ldr" || state.mode === "ldr"
+        ? boxes.map((_, index) => mergedLdrShot(index))
+        : boxes.map((_, index) => {
+            const slot = order.indexOf(index);
+            return slot >= 0 ? state.shots[slot] : null;
+          });
+      const shotImages = await Promise.all(
+        shotList.map((shot) => (shot ? filteredShotImage(shot) : Promise.resolve(null)))
+      );
+
+      boxes.forEach((box, index) => {
+        const x = (box[0] / 100) * W;
+        const y = (box[1] / 100) * H;
+        const w = (box[2] / 100) * W;
+        const h = (box[3] / 100) * H;
+        ctx.fillStyle = "#c9d3df";
+        ctx.fillRect(x, y, w, h);
+        const img = shotImages[index];
+        if (img) drawCoverImage(ctx, img, x, y, w, h, false);
+      });
+
+      ctx.drawImage(frameImg, 0, 0, W, H);
+
+      const stickerBase = W * 0.125;
+      for (const item of state.placed) {
+        const img = await loadExportImage("/assets/stickers/" + item.kind + ".png");
+        if (!img) continue;
+        const size = stickerBase * (item.scale || 1);
+        const left = (item.x / 100) * W;
+        const top = (item.y / 100) * H;
+        ctx.save();
+        ctx.translate(left + size / 2, top + size / 2);
+        ctx.rotate(((item.rot || 0) * Math.PI) / 180);
+        ctx.drawImage(img, -size / 2, -size / 2, size, size);
+        ctx.restore();
+      }
+
+      if (dateText) {
+        const dy = H + gap;
+        roundRectPath(ctx, Math.round(W * 0.06), dy, Math.round(W * 0.88), dateH, Math.round(dateH * 0.3));
+        ctx.fillStyle = "#eaf8fb";
+        ctx.fill();
+        ctx.fillStyle = "#1b365d";
+        ctx.font = "800 " + Math.max(28, Math.round(dateH * 0.45)) + "px Nunito, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(dateText, W / 2, dy + dateH / 2, Math.round(W * 0.84));
+      }
+
+      return canvas;
+    }
+
+    async function composeDomResultCanvas() {
+      if (typeof html2canvas !== "function") {
+        throw new Error("html2canvas belum siap");
+      }
+      const sheet = document.getElementById("sheet");
+      state.selectedSticker = null;
+      paintStickers();
+      syncDateUi();
+      applyPhotoFilters(sheet);
+      await waitForImages(sheet);
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+      const width = Math.ceil(sheet.getBoundingClientRect().width);
+      const height = Math.ceil(sheet.getBoundingClientRect().height);
+      const backgroundColor = sheetExportBackground(sheet);
+      const scale = Math.min(3, Math.max(2, window.devicePixelRatio || 2));
+
+      sheet.classList.add("exporting");
+      let restoreFilters = () => {};
+      try {
+        // Bake filter ke piksel: html2canvas tidak merender CSS filter
+        restoreFilters = await bakeFiltersIntoSheet(sheet);
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+        const raw = await html2canvas(sheet, {
+          backgroundColor,
+          scale,
+          useCORS: true,
+          allowTaint: true,
+          logging: false,
+          imageTimeout: 15000,
+          onclone: (_doc, cloned) => {
+            cloned.classList.add("exporting");
+            cloned.style.margin = "0";
+            cloned.style.boxShadow = "none";
+            cloned.style.overflow = "hidden";
+            cloned.style.transform = "none";
+            cloned.style.position = "relative";
+            cloned.style.top = "auto";
+            cloned.style.left = "auto";
+            cloned.querySelectorAll(".knob, .sticker-x").forEach((node) => node.remove());
+            cloned.querySelectorAll(".sticker.on").forEach((node) => node.classList.remove("on"));
+            cloned.querySelectorAll(".shot-pic, .scene").forEach((node) => {
+              node.style.filter = "none";
+            });
+          }
+        });
+
+        const targetW = Math.round(width * scale);
+        const targetH = Math.round(height * scale);
+        if (raw.width === targetW && raw.height === targetH) return raw;
+
+        const out = document.createElement("canvas");
+        out.width = targetW;
+        out.height = targetH;
+        const ctx = out.getContext("2d");
+        ctx.fillStyle = backgroundColor;
+        ctx.fillRect(0, 0, targetW, targetH);
+
+        const sample = raw.getContext("2d").getImageData(0, 0, raw.width, raw.height).data;
+        let top = raw.height;
+        let left = raw.width;
+        let right = -1;
+        let bottom = -1;
+        for (let y = 0; y < raw.height; y++) {
+          for (let x = 0; x < raw.width; x++) {
+            if (sample[(y * raw.width + x) * 4 + 3] < 10) continue;
+            if (x < left) left = x;
+            if (x > right) right = x;
+            if (y < top) top = y;
+            if (y > bottom) bottom = y;
+          }
+        }
+        if (right >= left && bottom >= top) {
+          ctx.drawImage(
+            raw,
+            left,
+            top,
+            right - left + 1,
+            bottom - top + 1,
+            0,
+            0,
+            targetW,
+            targetH
+          );
+        } else {
+          ctx.drawImage(raw, 0, 0, targetW, targetH);
+        }
+        return out;
+      } finally {
+        restoreFilters();
+        applyPhotoFilters(sheet);
+        sheet.classList.remove("exporting");
+      }
+    }
+
+    async function composeResultCanvas() {
+      state.selectedSticker = null;
+      paintStickers();
+      syncDateUi();
+      applyPhotoFilters(document.getElementById("sheet"));
+      if (isSoftFrame(state.frame) || isPlainFrame(state.frame)) {
+        return composeSoftResultCanvas();
+      }
+      if (usesCutFrame(state.frame)) {
+        return composeCutFrameCanvas();
+      }
+      return composeDomResultCanvas();
+    }
+
+    function downloadCanvas(canvas, filename) {
+      return new Promise((resolve) => {
+        canvas.toBlob((blob) => {
+          if (!blob) {
+            const link = document.createElement("a");
+            link.href = canvas.toDataURL("image/png");
+            link.download = filename;
+            link.click();
+            resolve();
+            return;
+          }
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = filename;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 2000);
+          resolve();
+        }, "image/png");
+      });
+    }
+
+    document.getElementById("save").addEventListener("click", async () => {
+      const button = document.getElementById("save");
+      if (button.dataset.busy === "1") return;
+
+      // Host giliran di hasil setengah: unggah + bagikan tautan
+      if (state.mode === "ldr" && state.role === "host" && state.partnerShots.length < shotsNeeded("partner")) {
+        button.dataset.busy = "1";
+        const prev = button.innerHTML;
+        button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>Menyiapkan tautan…';
+        try {
+          setShotsForRole(state.shots.slice());
+          await ensureHostRoom({
+            host_shots: state.hostShots,
+            status: "waiting_partner",
+            filter: state.filter,
+            filter_amount: state.filterAmount,
+            show_date: state.showDate,
+            show_caption: state.showCaption,
+            caption: document.getElementById("caption").value.trim()
+          });
+          setRoomCodeUi(state.roomCode);
+          const wait = document.getElementById("share-wait");
+          if (wait) wait.textContent = "Menunggu teman selesai foto… hasil akan muncul otomatis.";
+          show("share");
+          watchLdrRoom();
+        } catch (err) {
+          console.error(err);
+          alert(err.message || "Gagal menyimpan sesi LDR");
+          button.innerHTML = prev;
+        } finally {
+          button.dataset.busy = "0";
+        }
+        return;
+      }
+
+      button.dataset.busy = "1";
+      const prev = button.innerHTML;
+      button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>Menyimpan…';
+      try {
+        if (state.mode === "ldr" && state.roomCode && ldrConfigured()) {
+          await PhotoYukLdr.updateRoom(state.roomCode, {
+            filter: state.filter,
+            filter_amount: state.filterAmount,
+            show_date: state.showDate,
+            show_caption: state.showCaption,
+            caption: document.getElementById("caption").value.trim(),
+            status: "done"
+          });
+        }
+        const canvas = await composeResultCanvas();
+        const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+        await downloadCanvas(canvas, `photo-yuk-${stamp}.png`);
+        button.innerHTML = '<i class="fa-solid fa-check"></i>Tersimpan';
+        setTimeout(() => {
+          button.innerHTML = '<i class="fa-solid fa-download"></i>Simpan foto';
+        }, 1800);
+      } catch (err) {
+        console.error(err);
+        button.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>Gagal simpan';
+        setTimeout(() => { button.innerHTML = prev; }, 2000);
+      } finally {
+        button.dataset.busy = "0";
+      }
+    });
+
+    document.getElementById("copy-done").addEventListener("click", async () => {
+      const btn = document.getElementById("copy-done");
+      try {
+        const url = PhotoYukLdr.shareUrl(state.roomCode);
+        await PhotoYukLdr.copyText(url);
+        btn.innerHTML = '<i class="fa-solid fa-check"></i>Tautan tersalin';
+      } catch (err) {
+        btn.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>Gagal salin';
+      }
+    });
+
+    async function joinFromQuery() {
+      const params = new URLSearchParams(location.search);
+      const code = (params.get("ldr") || params.get("room") || "").toUpperCase();
+      if (!code) return false;
+      if (!ldrConfigured()) {
+        alert("LDR belum dikonfigurasi di perangkat ini (ui/config.js).");
+        return false;
+      }
+      try {
+        const room = await PhotoYukLdr.getRoom(code);
+        if (!room) {
+          alert("Kode LDR tidak ditemukan atau sudah kadaluarsa.");
+          return false;
+        }
+        state.mode = "ldr";
+        state.ldr = room.mode || "giliran";
+        state.frame = room.frame || "polos";
+        state.takes = room.takes || 4;
+        state.color = room.color || "#a0e0ef";
+        state.hostShots = room.host_shots || [];
+        state.partnerShots = room.partner_shots || [];
+        state.filter = room.filter || "asli";
+        state.filterAmount = room.filter_amount != null ? room.filter_amount : 70;
+        state.showDate = !!room.show_date;
+        state.showCaption = !!room.show_caption;
+        document.getElementById("caption").value = room.caption || "";
+        setRoomCodeUi(room.code);
+        syncTakesUi();
+        buildFrames();
+
+        // Room sudah lengkap → langsung hasil (buka ulang link pun cukup)
+        if (bothSidesReady()) {
+          state.role = "host";
+          openCombinedResult();
+          return true;
+        }
+
+        // Host sudah selesai, partner belum → join sebagai partner
+        if (state.hostShots.length >= shotsNeeded("host") && state.partnerShots.length < shotsNeeded("partner")) {
+          state.role = "partner";
+          document.getElementById("room-title").textContent = "Gabung booth LDR";
+          document.getElementById("partner-profile").hidden = false;
+          document.getElementById("partner-city-wrap").hidden = false;
+          document.getElementById("room-status").textContent = room.host_name
+            ? "Booth " + room.host_name + (room.host_city ? " · " + room.host_city : "") + ". Isi namamu lalu mulai."
+            : "Booth siap. Isi namamu lalu mulai foto.";
+          document.getElementById("room-action").innerHTML = '<i class="fa-solid fa-camera"></i>Mulai foto';
+          show("room");
+          return true;
+        }
+
+        // Partner sudah isi, host menunggu → tampilkan layar tunggu + auto hasil
+        if (state.partnerShots.length >= shotsNeeded("partner")) {
+          state.role = "host";
+          document.getElementById("share-status").textContent = "Menunggu bagian lain / menyiapkan hasil…";
+          show("share");
+          watchLdrRoom();
+          return true;
+        }
+
+        // Belum ada yang selesai: anggap partner join awal
+        state.role = "partner";
+        document.getElementById("room-title").textContent = "Gabung booth LDR";
+        document.getElementById("partner-profile").hidden = false;
+        document.getElementById("partner-city-wrap").hidden = false;
+        document.getElementById("room-status").textContent = "Booth siap. Isi namamu lalu mulai foto.";
+        document.getElementById("room-action").innerHTML = '<i class="fa-solid fa-camera"></i>Mulai foto';
+        show("room");
+        return true;
+      } catch (err) {
+        console.error(err);
+        alert(err.message || "Gagal membuka tautan LDR");
+        return false;
+      }
+    }
+
+    syncTakesUi();
+    buildFrames();
+    buildFilters();
+    buildArLooks();
+    buildTray();
+    syncDateUi();
+    syncFilterAmountUi();
+    syncLdrProfileUi();
+    joinFromQuery().then((joined) => {
+      if (!joined) show("home");
+    });
+  </script>
+</body>
+</html>
